@@ -45,7 +45,12 @@ dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:3
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #map{position:absolute;inset:0;z-index:1}aside{z-index:1001}
 .tag{font-size:10px;color:var(--warn);text-transform:uppercase}
-.date{display:flex;gap:4px;margin-top:3px}.date input[type=text]{margin:0;flex:1;min-width:0}.date span{position:relative}.date input[type=date]{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;padding:0;border:0;margin:0}
+.date{display:flex;gap:4px;margin-top:3px}.date input[type=text]{margin:0;flex:1;min-width:0}
+.fld{font-size:12px;color:var(--muted);margin-bottom:8px;min-width:0}
+.cal{border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:4px;background:var(--card)}
+.cal .top{display:flex;gap:4px;margin-bottom:6px}.cal .top>*{width:50%;margin:0}
+.cal .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cal .grid button{padding:4px 0;border-radius:6px;font-size:12px}
 </style>
 </head>
 <body>
@@ -68,7 +73,7 @@ dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:3
 </main>
 <dialog id="editor"><form id="form">
   <label>Full name<input name="name" required></label>
-  <div class="two"><label>Born<div class="date"><input type="text" name="born" placeholder="Year or full date"><span><input type="date" data-for="born" tabindex="-1" aria-hidden="true"><button type="button" data-cal="born" aria-label="Pick born date from calendar">📅</button></span></div></label><label>Died<div class="date"><input type="text" name="died" placeholder="Year or full date"><span><input type="date" data-for="died" tabindex="-1" aria-hidden="true"><button type="button" data-cal="died" aria-label="Pick died date from calendar">📅</button></span></div></label></div>
+  <div class="two"><div class="fld">Born<div class="date"><input type="text" name="born" placeholder="Pick or type" autocomplete="off" aria-label="Born"><button type="button" data-cal="born" aria-label="Open born date calendar">📅</button></div><div class="cal" data-for="born" hidden></div></div><div class="fld">Died<div class="date"><input type="text" name="died" placeholder="Pick or type" autocomplete="off" aria-label="Died"><button type="button" data-cal="died" aria-label="Open died date calendar">📅</button></div><div class="cal" data-for="died" hidden></div></div></div>
   <div class="two"><label>Family line<select name="line"><option value="F">Fanta</option><option value="R">Rutledge</option><option value="B">Both / married in</option></select></label></div>
   <div class="two"><label>Spouse / partner<select name="spouse"></select></label><label>Relationship status<select name="spouseStatus"><option value="">Married / partnered</option><option value="separated">Separated</option><option value="divorced">Divorced</option><option value="widowed">Widowed</option></select></label></div>
   <div class="two"><label>Second or former spouse<select name="spouse2"></select></label><label>Relationship status<select name="spouse2Status"><option value="">Married / partnered</option><option value="separated">Separated</option><option value="divorced">Divorced</option><option value="widowed">Widowed</option></select></label></div>
@@ -87,6 +92,6 @@ dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:3
 <script src="stories.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="config.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

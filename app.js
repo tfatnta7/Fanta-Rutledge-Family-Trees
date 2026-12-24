@@ -192,7 +192,7 @@ function edit(id){
   const sp=id?spousesOf(id):[];
   ["spouse","spouse2"].forEach((n,i)=>{F[n].value=sp[i]||"";F[n+"Status"].value=sp[i]?statusOf(id,sp[i]):""});
   F.p1.value=p.parents?.[0]||"";F.p2.value=p.parents?.[1]||"";F.unverified.checked=!!p.unverified;
-  $("#remove").hidden=!id;dlg.showModal();
+  closeCals();$("#remove").hidden=!id;dlg.showModal();
 }
 async function shrink(file){
   const img=await createImageBitmap(file),s=Math.min(1,320/Math.max(img.width,img.height)),c=document.createElement("canvas");
@@ -228,10 +228,30 @@ $("#remove").onclick=async()=>{
   if(await save(editing,{deleted:true})){dlg.close();selected=null;panel.hidden=true;paint()}
 };
 
-// Calendar buttons fill the text box, which still accepts a year only or "c. 1620".
+// Drop-down calendar. The box still accepts a typed year or "c. 1620".
 const MONTHS="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
-form.addEventListener("click",e=>{const b=e.target.closest("[data-cal]");if(!b)return;e.preventDefault();const d=form.querySelector(`[data-for="${b.dataset.cal}"]`);try{d.showPicker()}catch(_){d.focus();d.click()}});
-form.addEventListener("change",e=>{const n=e.target.dataset.for;if(!n||!e.target.value)return;const [y,m,d]=e.target.value.split("-").map(Number);form.querySelector(`[name="${n}"]`).value=`${MONTHS[m-1]} ${d}, ${y}`});
+const closeCals=()=>form.querySelectorAll(".cal").forEach(c=>c.hidden=true);
+function drawDays(cal){
+  const y=+cal.querySelector("input").value,m=+cal.querySelector("select").value,grid=cal.querySelector(".grid");
+  if(!(y>=1000&&y<=2100)){grid.innerHTML="";return}
+  const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+  grid.innerHTML=[..."SMTWTFS"].map(d=>`<span>${d}</span>`).join("")+"<span></span>".repeat(first)+Array.from({length:days},(_,i)=>`<button type="button" data-day="${i+1}">${i+1}</button>`).join("");
+}
+function openCal(name){
+  const cal=form.querySelector(`.cal[data-for="${name}"]`);closeCals();
+  const v=form.querySelector(`[name="${name}"]`).value,full=v.match(/^([A-Z][a-z]{2}) \d{1,2}, (\d{4})$/),year=(v.match(/\d{4}/)||[])[0]||(name==="died"?new Date().getFullYear():1950);
+  cal.innerHTML=`<div class="top"><select aria-label="Month">${MONTHS.map((t,i)=>`<option value="${i}">${t}</option>`).join("")}</select><input type="number" min="1000" max="2100" value="${year}" aria-label="Year"></div><div class="grid"></div>`;
+  cal.querySelector("select").value=full?Math.max(0,MONTHS.indexOf(full[1])):0;cal.hidden=false;drawDays(cal);
+}
+form.addEventListener("click",e=>{
+  const day=e.target.closest("[data-day]"),btn=e.target.closest("[data-cal]");
+  if(day){const cal=day.closest(".cal");form.querySelector(`[name="${cal.dataset.for}"]`).value=`${MONTHS[+cal.querySelector("select").value]} ${day.dataset.day}, ${cal.querySelector("input").value}`;closeCals()}
+  else if(btn){const cal=form.querySelector(`.cal[data-for="${btn.dataset.cal}"]`);cal.hidden?openCal(btn.dataset.cal):closeCals()}
+  else if(e.target.name==="born"||e.target.name==="died")openCal(e.target.name);
+  else if(!e.target.closest(".cal"))closeCals();
+});
+form.addEventListener("input",e=>{const cal=e.target.closest(".cal");if(cal)drawDays(cal)});
+form.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest(".cal"))e.preventDefault()});
 
 // Map
 const GAZ=[["ponědraž",49.1161,14.7019],["kolence",49.10,14.77],["bay village",41.485,-81.922],["westlake",41.455,-81.918],["cleveland",41.499,-81.694],["cincinnati",39.103,-84.512],["fairfield",39.346,-84.561],["butler co",39.40,-84.561],["garrard co",37.64,-84.54],["czechoslovakia",49.8,15.5]];
