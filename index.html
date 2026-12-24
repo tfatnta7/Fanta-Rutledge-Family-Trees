@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fanta &amp; Rutledge Family Tree</title>
+<style>
+:root{--bg:#0f1420;--panel:#171e2e;--card:#1d2538;--line:#2c3750;--text:#eef2fa;--muted:#98a5bf;--f:#5b9dff;--r:#34d399;--b:#c084fc;--warn:#fbbf24}
+@media (prefers-color-scheme:light){:root{--bg:#f4f6fb;--panel:#fff;--card:#fff;--line:#d5dceb;--text:#141b2d;--muted:#5b6782;--f:#2563eb;--r:#047857;--b:#7e22ce;--warn:#92600a}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font-size:17px;margin:0 auto 0 0}
+button,input,select,textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px}
+button{cursor:pointer}button:hover{border-color:var(--f)}
+button.on{background:var(--f);border-color:var(--f);color:#fff}
+#stage{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:grab;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:24px 24px}
+#stage.drag{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#world svg{position:absolute;left:0;top:0;overflow:visible}
+.edge{fill:none;stroke:var(--muted);stroke-width:1.6;opacity:.55}.edge.un{stroke-dasharray:6 6}
+.unit{position:absolute;width:230px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px #0003;overflow:hidden}
+.p{display:flex;gap:10px;align-items:center;width:100%;height:58px;border:0;border-left:4px solid var(--c);border-radius:0;background:transparent;text-align:left;padding:6px 10px}
+.p+.p{border-top:1px solid var(--line)}
+.p.sel{background:color-mix(in srgb,var(--c) 28%,transparent)}
+.av{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c);object-fit:cover}
+.n{font-weight:600;font-size:13px;line-height:1.2}.d{font-size:11px;color:var(--muted)}
+.fl{margin-left:auto;color:var(--warn)}
+[data-l=F]{--c:var(--f)}[data-l=R]{--c:var(--r)}[data-l=B]{--c:var(--b)}
+.dim{opacity:.14}.edge.hot{stroke:var(--warn);opacity:1;stroke-width:3}
+aside{position:absolute;top:12px;right:12px;bottom:12px;width:min(340px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;overflow:auto;box-shadow:0 16px 48px #0006;cursor:auto}
+aside[hidden],[hidden]{display:none!important}
+aside h2{margin:8px 0 2px;font-size:19px}aside h3{margin:14px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.chip{margin:0 6px 6px 0;padding:4px 10px;font-size:12px}
+.note{border:1px solid var(--warn);color:var(--warn);border-radius:10px;padding:8px 10px;font-size:12px;margin-top:10px}
+img.big{width:100%;max-height:220px;object-fit:contain;border-radius:12px}
+#zoom{position:absolute;left:12px;bottom:12px;display:flex;gap:6px}
+#hint{position:absolute;left:12px;top:12px;max-width:min(560px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:12px;color:var(--muted)}
+dialog{width:min(520px,94vw);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:18px}
+dialog label{display:block;font-size:12px;color:var(--muted);margin-bottom:8px}
+dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Fanta &amp; Rutledge Family Tree</h1>
+  <input id="search" type="search" list="names" placeholder="Find a relative…" aria-label="Find a relative"><datalist id="names"></datalist>
+  <span><button data-line="" class="on">All</button> <button data-line="F">Fanta</button> <button data-line="R">Rutledge</button></span>
+  <button id="relate">How are we related?</button>
+  <button id="add" hidden>+ Add person</button>
+  <button id="backup">Download backup</button>
+  <button id="auth">Sign in to edit</button>
+</header>
+<main id="stage">
+  <div id="world"></div>
+  <div id="hint">Drag to move, scroll or pinch to zoom, and select anyone to trace their line. ⚠ marks details to verify.</div>
+  <div id="zoom"><button id="zin" aria-label="Zoom in">＋</button><button id="zout" aria-label="Zoom out">－</button><button id="fit">Fit all</button><button id="old">Oldest</button></div>
+  <aside id="panel" hidden></aside>
+</main>
+<dialog id="editor"><form id="form">
+  <label>Full name<input name="name" required></label>
+  <div class="two"><label>Born<input name="born"></label><label>Died<input name="died"></label></div>
+  <div class="two"><label>Family line<select name="line"><option value="F">Fanta</option><option value="R">Rutledge</option><option value="B">Both / married in</option></select></label><label>Spouse<select name="spouse"></select></label></div>
+  <div class="two"><label>Parent 1<select name="p1"></select></label><label>Parent 2<select name="p2"></select></label></div>
+  <label>Place<input name="place"></label><label>Marriage<input name="married"></label><label>Occupation / service<input name="job"></label>
+  <label>Notes and stories<textarea name="notes" rows="3"></textarea></label>
+  <label>Needs verification (leave blank once confirmed)<input name="flag"></label>
+  <label><span><input type="checkbox" name="unverified" style="display:inline;width:auto"> Parent link is unverified (dashed line)</span></label>
+  <label>Portrait<input type="file" name="file" accept="image/*"></label>
+  <label><span><input type="checkbox" name="nophoto" style="display:inline;width:auto"> Remove current portrait</span></label>
+  <button type="submit" class="on">Save for everyone</button> <button type="button" id="cancel">Cancel</button> <button type="button" id="remove">Remove person</button>
+</form></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dagre/0.8.5/dagre.min.js"></script>
+<script src="data.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
