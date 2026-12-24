@@ -1,6 +1,6 @@
 // Paste your Firebase web app config here to turn on invite-only editing (see SETUP.md).
 // These values are identifiers, not passwords; access is controlled by firestore.rules.
-window.FIREBASE_CONFIG = = {
+window.FIREBASE_CONFIG = {
   apiKey: "AIzaSyBN7mtKxYxtyeZOzk9ptxb8lXLIH96mbUE",
   authDomain: "fanta-rutledge-family-tree.firebaseapp.com",
   projectId: "fanta-rutledge-family-tree",
