@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Fanta &amp; Rutledge Family Tree</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 :root{--bg:#0f1420;--panel:#171e2e;--card:#1d2538;--line:#2c3750;--text:#eef2fa;--muted:#98a5bf;--f:#5b9dff;--r:#34d399;--b:#c084fc;--warn:#fbbf24}
 @media (prefers-color-scheme:light){:root{--bg:#f4f6fb;--panel:#fff;--card:#fff;--line:#d5dceb;--text:#141b2d;--muted:#5b6782;--f:#2563eb;--r:#047857;--b:#7e22ce;--warn:#92600a}}
@@ -42,11 +43,15 @@ dialog{width:min(520px,94vw);background:var(--panel);color:var(--text);border:1p
 dialog label{display:block;font-size:12px;color:var(--muted);margin-bottom:8px}
 dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:3px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#map{position:absolute;inset:0;z-index:1}aside{z-index:1001}
+.tag{font-size:10px;color:var(--warn);text-transform:uppercase}
+.date{display:flex;gap:4px;margin-top:3px}.date input[type=text]{margin:0;flex:1;min-width:0}.date span{position:relative}.date input[type=date]{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;padding:0;border:0;margin:0}
 </style>
 </head>
 <body>
 <header>
   <h1>Fanta &amp; Rutledge Family Tree</h1>
+  <span><button id="vtree" class="on">Tree</button> <button id="vmap">Map</button></span>
   <input id="search" type="search" list="names" placeholder="Find a relative…" aria-label="Find a relative"><datalist id="names"></datalist>
   <span><button data-line="" class="on">All</button> <button data-line="F">Fanta</button> <button data-line="R">Rutledge</button></span>
   <button id="relate">How are we related?</button>
@@ -58,15 +63,19 @@ dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:3
   <div id="world"></div>
   <div id="hint">Drag to move, scroll or pinch to zoom, and select anyone to trace their line. ⚠ marks details to verify.</div>
   <div id="zoom"><button id="zin" aria-label="Zoom in">＋</button><button id="zout" aria-label="Zoom out">－</button><button id="fit">Fit all</button><button id="old">Oldest</button></div>
+  <div id="map" hidden></div>
   <aside id="panel" hidden></aside>
 </main>
 <dialog id="editor"><form id="form">
   <label>Full name<input name="name" required></label>
-  <div class="two"><label>Born<input name="born"></label><label>Died<input name="died"></label></div>
-  <div class="two"><label>Family line<select name="line"><option value="F">Fanta</option><option value="R">Rutledge</option><option value="B">Both / married in</option></select></label><label>Spouse<select name="spouse"></select></label></div>
+  <div class="two"><label>Born<div class="date"><input type="text" name="born" placeholder="Year or full date"><span><input type="date" data-for="born" tabindex="-1" aria-hidden="true"><button type="button" data-cal="born" aria-label="Pick born date from calendar">📅</button></span></div></label><label>Died<div class="date"><input type="text" name="died" placeholder="Year or full date"><span><input type="date" data-for="died" tabindex="-1" aria-hidden="true"><button type="button" data-cal="died" aria-label="Pick died date from calendar">📅</button></span></div></label></div>
+  <div class="two"><label>Family line<select name="line"><option value="F">Fanta</option><option value="R">Rutledge</option><option value="B">Both / married in</option></select></label></div>
+  <div class="two"><label>Spouse / partner<select name="spouse"></select></label><label>Relationship status<select name="spouseStatus"><option value="">Married / partnered</option><option value="separated">Separated</option><option value="divorced">Divorced</option><option value="widowed">Widowed</option></select></label></div>
+  <div class="two"><label>Second or former spouse<select name="spouse2"></select></label><label>Relationship status<select name="spouse2Status"><option value="">Married / partnered</option><option value="separated">Separated</option><option value="divorced">Divorced</option><option value="widowed">Widowed</option></select></label></div>
   <div class="two"><label>Parent 1<select name="p1"></select></label><label>Parent 2<select name="p2"></select></label></div>
   <label>Place<input name="place"></label><label>Marriage<input name="married"></label><label>Occupation / service<input name="job"></label>
-  <label>Notes and stories<textarea name="notes" rows="3"></textarea></label>
+  <label>Stories<textarea name="story" rows="4"></textarea></label>
+  <label>Notes<textarea name="notes" rows="2"></textarea></label>
   <label>Needs verification (leave blank once confirmed)<input name="flag"></label>
   <label><span><input type="checkbox" name="unverified" style="display:inline;width:auto"> Parent link is unverified (dashed line)</span></label>
   <label>Portrait<input type="file" name="file" accept="image/*"></label>
@@ -75,6 +84,8 @@ dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:3
 </form></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dagre/0.8.5/dagre.min.js"></script>
 <script src="data.js"></script>
+<script src="stories.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
 </body>

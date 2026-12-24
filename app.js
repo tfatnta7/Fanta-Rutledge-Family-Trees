@@ -3,6 +3,8 @@ const $=s=>document.querySelector(s), stage=$("#stage"), world=$("#world"), pane
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeImg=u=>/^data:image\/(jpeg|png|webp);base64,/.test(u||"")||/^https:\/\//.test(u||"")?u:"";
 let overrides={}, people=new Map(), pos={}, view={x:0,y:0,k:1}, size={w:1,h:1};
+const TEXT=["name","born","died","line","place","married","job","story","notes","flag"];
+let map=null, pins=null;
 let selected=null, lineFilter="", relateFrom=null, canEdit=false, fb=null;
 
 function build(){
@@ -14,10 +16,13 @@ function build(){
 }
 const parentsOf=id=>(people.get(id)?.parents||[]).filter(x=>people.has(x));
 const childrenOf=id=>[...people.values()].filter(p=>(p.parents||[]).includes(id)).map(p=>p.id);
-const spousesOf=id=>[...people.values()].filter(p=>p.spouse===id||people.get(id)?.spouse===p.id).map(p=>p.id).filter(x=>x!==id);
+const linksOf=p=>[[p?.spouse,p?.spouseStatus],[p?.spouse2,p?.spouse2Status]].filter(l=>l[0]);
+const spousesOf=id=>[...new Set([...linksOf(people.get(id)).map(l=>l[0]),...[...people.values()].filter(p=>linksOf(p).some(l=>l[0]===id)).map(p=>p.id)])].filter(x=>x!==id&&people.has(x));
+const statusOf=(a,b)=>(linksOf(people.get(a)).find(l=>l[0]===b)||linksOf(people.get(b)).find(l=>l[0]===a)||[])[1]||"";
 const siblingsOf=id=>[...new Set(parentsOf(id).flatMap(childrenOf))].filter(x=>x!==id);
 function walk(id,next){const seen=new Set(),q=[id];while(q.length){for(const n of next(q.pop()))if(!seen.has(n)&&n!==id){seen.add(n);q.push(n)}}return seen}
 const years=p=>p.born||p.died?`${p.born||"?"} – ${p.died||(parseInt(String(p.born).slice(-4))>1930?"":"?")}`:"";
+const short=d=>String(d||"").replace(/^[A-Z][a-z]{2} \d{1,2}, /,"");
 const initials=n=>n.replace(/^Dr\. /,"").split(/\s+/).map(w=>w[0]).filter(c=>/\p{L}/u.test(c)).slice(0,2).join("");
 const avatar=p=>safeImg(p.photo)?`<img class="av" src="${esc(p.photo)}" alt="">`:`<span class="av">${esc(initials(p.name))}</span>`;
 
@@ -59,7 +64,8 @@ function render(){
     const n=g.node(u.id), left=n.x-n.width/2, top=n.y-n.height/2;
     return `<div class="unit" style="left:${left}px;top:${top}px">`+u.members.map((id,i)=>{
       const p=people.get(id); pos[id]={x:n.x,y:top+29+58*i};
-      return `<button class="p" data-l="${esc(p.line)}" data-id="${esc(id)}">${avatar(p)}<span><span class="n">${esc(p.name)}</span><br><span class="d">${esc(years(p))}</span></span>${p.flag?'<span class="fl" title="Needs verification">⚠</span>':""}</button>`;
+      const st=u.members.map(o=>o!==id&&spousesOf(id).includes(o)?statusOf(id,o):"").find(Boolean)||"";
+      return `<button class="p" data-l="${esc(p.line)}" data-id="${esc(id)}">${avatar(p)}<span><span class="n">${esc(p.name)}</span><br><span class="d">${esc(years({born:short(p.born),died:short(p.died)}))}</span>${i&&st?` <span class="tag">${esc(st)}</span>`:""}</span>${p.flag?'<span class="fl" title="Needs verification">⚠</span>':""}</button>`;
     }).join("")+"</div>";
   }).join("");
   world.innerHTML=`<svg width="${size.w}" height="${size.h}">${paths}</svg>${cards}`;
@@ -90,8 +96,9 @@ function show(id){
    ${safeImg(p.photo)?`<img class="big" src="${esc(p.photo)}" alt="${esc(p.name)}">`:""}
    <h2>${esc(p.name)}</h2><div class="d">${esc(years(p))}</div>
    ${p.flag?`<div class="note">⚠ ${esc(p.flag)}</div>`:""}
-   ${fact("Place",p.place)}${fact("Married",p.married)}${fact("Occupation / service",p.job)}${fact("Notes",p.notes)}
-   ${chips("Parents",parentsOf(id))}${chips("Spouse",spousesOf(id))}${chips("Siblings",siblingsOf(id))}${chips("Children",childrenOf(id))}
+   ${fact("Place",p.place)}${fact("Married",p.married)}${fact("Occupation / service",p.job)}${fact("Story",p.story)}${fact("Notes",p.notes)}
+   ${(p.sources||[]).length?`<h3>Sources</h3>${p.sources.filter(s=>/^https:\/\//.test(s.u)).map(s=>`<div><a style="color:var(--f)" href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">${esc(s.t)}</a></div>`).join("")}`:""}
+   ${chips("Parents",parentsOf(id))}${spousesOf(id).length?`<h3>Spouse / partner</h3>${spousesOf(id).map(i=>`<button class="chip" data-go="${esc(i)}">${esc(people.get(i).name)}${statusOf(id,i)?` · ${esc(statusOf(id,i))}`:""}</button>`).join("")}`:""}${chips("Siblings",siblingsOf(id))}${chips("Children",childrenOf(id))}
    <h3>Traced</h3><div>${walk(id,parentsOf).size} ancestors · ${walk(id,childrenOf).size} descendants</div>
    <p>${canEdit?'<button data-edit class="on">Edit profile</button>':""}</p>`;
   panel.hidden=false; paint();
@@ -99,7 +106,7 @@ function show(id){
 function relationship(a,b){
   const depth=id=>{const d=new Map([[id,0]]),q=[id];for(let i=0;i<q.length;i++)for(const p of parentsOf(q[i]))if(!d.has(p)){d.set(p,d.get(q[i])+1);q.push(p)}return d};
   const A=depth(a),B=depth(b),common=[...A.keys()].filter(k=>B.has(k)).sort((x,y)=>A.get(x)+B.get(x)-A.get(y)-B.get(y));
-  if(spousesOf(a).includes(b))return {text:"spouse",path:[a,b]};
+  if(spousesOf(a).includes(b))return {text:statusOf(a,b)==="divorced"?"former spouse":"spouse",path:[a,b]};
   if(!common.length)return {text:"no shared ancestor on this tree (they may be connected by marriage)",path:[a,b]};
   const c=common[0],x=A.get(c),y=B.get(c),great=n=>n<=0?"":n>3?`${n}x-great-`:"great-".repeat(n);
   let text;
@@ -135,7 +142,7 @@ function fit(ids){
   view={k,x:(stage.clientWidth-(x0+x1)*k)/2,y:top+(h-(y0+y1)*k)/2};apply();
 }
 const pointers=new Map();let moved=0;
-stage.addEventListener("pointerdown",e=>{if(e.target.closest("aside,#zoom"))return;pointers.set(e.pointerId,e);moved=0});
+stage.addEventListener("pointerdown",e=>{if(e.target.closest("aside,#zoom,#map"))return;pointers.set(e.pointerId,e);moved=0});
 addEventListener("pointermove",e=>{
   const old=pointers.get(e.pointerId);if(!old)return;
   const other=[...pointers.values()].find(p=>p.pointerId!==e.pointerId);
@@ -145,7 +152,7 @@ addEventListener("pointermove",e=>{
   pointers.set(e.pointerId,e);
 });
 ["pointerup","pointercancel"].forEach(t=>addEventListener(t,e=>{pointers.delete(e.pointerId);stage.classList.remove("drag")}));
-stage.addEventListener("wheel",e=>{if(e.target.closest("aside"))return;e.preventDefault();const r=stage.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+stage.addEventListener("wheel",e=>{if(e.target.closest("aside,#map"))return;e.preventDefault();const r=stage.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 world.addEventListener("click",e=>{const b=e.target.closest(".p");if(b&&moved<8)choose(b.dataset.id)});
 panel.addEventListener("click",e=>{
   const go=e.target.closest("[data-go]");
@@ -159,7 +166,7 @@ $("#search").addEventListener("change",e=>{
   const q=e.target.value.trim().toLowerCase();if(!q)return;
   const list=[...people.values()];
   const p=list.find(p=>label(p).toLowerCase()===q)||list.find(p=>p.name.toLowerCase().includes(q));
-  if(p){choose(p.id);center(p.id);e.target.value=""}
+  if(p){view_("tree");choose(p.id);center(p.id);e.target.value=""}
 });
 document.querySelectorAll("header [data-line]").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("header [data-line]").forEach(x=>x.classList.toggle("on",x===b));lineFilter=b.dataset.line;paint();
@@ -180,9 +187,11 @@ const form=$("#form"), dlg=$("#editor"), F=form.elements; let editing=null;
 function edit(id){
   editing=id; const p=people.get(id)||{line:"B",parents:[]};
   const opts='<option value="">None</option>'+[...people.values()].filter(x=>x.id!==id).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${esc(x.id)}">${esc(label(x))}</option>`).join("");
-  form.reset(); for(const n of ["spouse","p1","p2"])F[n].innerHTML=opts;
-  for(const n of ["name","born","died","line","place","married","job","notes","flag"])form.querySelector(`[name="${n}"]`).value=p[n]||(n==="line"?"B":"");
-  F.spouse.value=id?spousesOf(id)[0]||"":"";F.p1.value=p.parents?.[0]||"";F.p2.value=p.parents?.[1]||"";F.unverified.checked=!!p.unverified;
+  form.reset(); for(const n of ["spouse","spouse2","p1","p2"])F[n].innerHTML=opts;
+  for(const n of TEXT)form.querySelector(`[name="${n}"]`).value=p[n]||(n==="line"?"B":"");
+  const sp=id?spousesOf(id):[];
+  ["spouse","spouse2"].forEach((n,i)=>{F[n].value=sp[i]||"";F[n+"Status"].value=sp[i]?statusOf(id,sp[i]):""});
+  F.p1.value=p.parents?.[0]||"";F.p2.value=p.parents?.[1]||"";F.unverified.checked=!!p.unverified;
   $("#remove").hidden=!id;dlg.showModal();
 }
 async function shrink(file){
@@ -195,13 +204,21 @@ async function save(id,data){
 form.onsubmit=async e=>{
   e.preventDefault();
   const id=editing||"p-"+crypto.randomUUID().slice(0,12), old=people.get(id);
-  const data={};for(const n of ["name","born","died","line","place","married","job","notes","flag"])data[n]=form.querySelector(`[name="${n}"]`).value.trim();
+  const data={};for(const n of TEXT)data[n]=form.querySelector(`[name="${n}"]`).value.trim();
   data.parents=[...new Set([F.p1.value,F.p2.value].filter(Boolean))];
   if(data.parents.some(p=>p===id||walk(id,childrenOf).has(p))){alert("A person's descendant can't also be their parent.");return}
-  data.spouse=F.spouse.value;data.unverified=F.unverified.checked;
+  data.spouse=F.spouse.value;data.spouseStatus=data.spouse?F.spouseStatus.value:"";
+  data.spouse2=F.spouse2.value===data.spouse?"":F.spouse2.value;data.spouse2Status=data.spouse2?F.spouse2Status.value:"";
+  data.unverified=F.unverified.checked;
+  if(data.place&&data.place!==old?.place){const at=await locate(data.place);data.lat=at?at[0]:null;data.lng=at?at[1]:null}
   data.photo=F.nophoto.checked?"":F.file.files[0]?await shrink(F.file.files[0]):old?.photo||"";
-  // A marriage is stored on either partner, so clear the other side if it changed.
-  for(const other of spousesOf(id))if(other!==data.spouse&&people.get(other).spouse===id)if(!await save(other,{spouse:""}))return;
+  // Both of this person's relationships are now stored here, so clear copies held by partners.
+  for(const o of spousesOf(id)){
+    const q=people.get(o), patch={};
+    if(q.spouse===id)Object.assign(patch,{spouse:"",spouseStatus:""});
+    if(q.spouse2===id)Object.assign(patch,{spouse2:"",spouse2Status:""});
+    if(Object.keys(patch).length&&!await save(o,patch))return;
+  }
   if(await save(id,data)){dlg.close();show(id);center(id)}
 };
 $("#cancel").onclick=()=>dlg.close();
@@ -211,6 +228,45 @@ $("#remove").onclick=async()=>{
   if(await save(editing,{deleted:true})){dlg.close();selected=null;panel.hidden=true;paint()}
 };
 
+// Calendar buttons fill the text box, which still accepts a year only or "c. 1620".
+const MONTHS="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+form.addEventListener("click",e=>{const b=e.target.closest("[data-cal]");if(!b)return;e.preventDefault();const d=form.querySelector(`[data-for="${b.dataset.cal}"]`);try{d.showPicker()}catch(_){d.focus();d.click()}});
+form.addEventListener("change",e=>{const n=e.target.dataset.for;if(!n||!e.target.value)return;const [y,m,d]=e.target.value.split("-").map(Number);form.querySelector(`[name="${n}"]`).value=`${MONTHS[m-1]} ${d}, ${y}`});
+
+// Map
+const GAZ=[["ponědraž",49.1161,14.7019],["kolence",49.10,14.77],["bay village",41.485,-81.922],["westlake",41.455,-81.918],["cleveland",41.499,-81.694],["cincinnati",39.103,-84.512],["fairfield",39.346,-84.561],["butler co",39.40,-84.561],["garrard co",37.64,-84.54],["czechoslovakia",49.8,15.5]];
+const known=t=>{const q=String(t||"").toLowerCase(),g=GAZ.find(g=>q.includes(g[0]));return g?[g[1],g[2]]:null};
+async function locate(place){
+  if(known(place))return known(place);
+  try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(place.replace(/^(born|died) in /i,"")));const [hit]=await r.json();return hit?[+hit.lat,+hit.lon]:null}catch(_){return null}
+}
+// Only people who have died (or were born before 1920) are mapped.
+const mappable=p=>p.died||(+(String(p.born).match(/\d{4}/)||[])[0]<1920);
+function drawMap(){
+  if(!map){map=L.map("map",{worldCopyJump:true});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);pins=L.layerGroup().addTo(map);map.setView([45,-35],3)}
+  pins.clearLayers();const spots=new Map();
+  for(const p of people.values()){
+    if(!mappable(p))continue;
+    const where=p.place||p.married, at=p.place&&typeof p.lat==="number"?[p.lat,p.lng]:known(p.place)||known(p.married);
+    if(!at)continue;const k=at.join();
+    if(!spots.has(k))spots.set(k,{at,list:[]});spots.get(k).list.push({p,where:p.place?where:"Married: "+where});
+  }
+  for(const {at,list} of spots.values()){
+    const box=document.createElement("div");box.style.cssText="max-height:220px;overflow:auto";
+    for(const {p,where} of list){const b=document.createElement("button");b.textContent=p.name;b.style.cssText="display:block;margin:4px 0;color:#141b2d;background:#fff;border-color:#d5dceb";b.onclick=()=>{view_("tree");show(p.id);center(p.id)};const d=document.createElement("small");d.textContent=where;box.append(b,d)}
+    L.circleMarker(at,{radius:8+Math.min(10,list.length),color:list[0].p.line==="R"?"#047857":"#2563eb",fillOpacity:.6}).addTo(pins).bindPopup(box).bindTooltip(String(list.length));
+  }
+  L.polyline([[49.1161,14.7019],[41.499,-81.694]],{color:"#b45309",dashArray:"8 8"}).addTo(pins).bindTooltip("Fanta family: Bohemia to Cleveland",{sticky:true});
+  if(spots.size)map.fitBounds([...spots.values()].map(s=>s.at),{padding:[50,50]});
+}
+function view_(v){
+  const m=v==="map";
+  if(m&&!window.L){$("#hint").textContent="The map couldn't load. Check your connection and reload.";$("#hint").hidden=false;return}
+  $("#map").hidden=!m;world.hidden=m;$("#zoom").hidden=m;$("#hint").hidden=m;$("#vmap").classList.toggle("on",m);$("#vtree").classList.toggle("on",!m);
+  if(m){selected=null;panel.hidden=true;paint();drawMap();setTimeout(()=>map.invalidateSize(),0)}
+}
+$("#vmap").onclick=()=>view_("map");$("#vtree").onclick=()=>view_("tree");
+
 async function connect(){
   const btn=$("#auth");
   if(!window.FIREBASE_CONFIG){btn.onclick=()=>$("#hint").textContent="Editing isn't switched on yet. The site owner needs to finish the steps in SETUP.md.";return}
@@ -218,7 +274,7 @@ async function connect(){
   const [A,Au,S]=await Promise.all(["app","auth","firestore"].map(m=>import(base+m+".js")));
   const app=A.initializeApp(FIREBASE_CONFIG),auth=Au.getAuth(app),db=S.getFirestore(app);
   fb={save:(id,data)=>S.setDoc(S.doc(db,"people",id),data,{merge:true})};
-  S.onSnapshot(S.collection(db,"people"),snap=>{overrides={};snap.forEach(d=>overrides[d.id]=d.data());build();render();if(selected&&!panel.hidden)show(selected)},
+  S.onSnapshot(S.collection(db,"people"),snap=>{overrides={};snap.forEach(d=>overrides[d.id]=d.data());build();render();if(map&&!$("#map").hidden)drawMap();if(selected&&!panel.hidden)show(selected)},
     err=>$("#hint").textContent="Couldn't load family edits: "+err.message);
   Au.onAuthStateChanged(auth,async user=>{
     canEdit=false;
