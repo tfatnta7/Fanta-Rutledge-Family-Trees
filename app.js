@@ -110,8 +110,10 @@ function drawAxis(){
   const first=scale[0][0],now=new Date().getFullYear(),at=y=>view.y+yAt(y)*view.k,h=stage.clientHeight;
   let html="",last=-99;
   // When the Fantas crossed the Atlantic.
+  // The band covers only the side of the chart where those who migrated sit.
+  const side=[...people.values()].filter(p=>p.arrived&&pos[p.id]).map(p=>pos[p.id].x);
   for(const [a,b,t] of [[1865,1870,"⛵ Fantas move from Bohemia to America, c. 1865–70"],[1880,1881,"⛵ Antonie Kovarik arrives, 1880"]])
-    if(a>=first)html+=`<div class="move" style="top:${at(a)}px;height:${Math.max(3,at(b)-at(a))}px"><span>${t}</span></div>`;
+    if(a>=first&&side.length&&lineFilter!=="R")html+=`<div class="move" style="top:${at(a)}px;height:${Math.max(3,at(b)-at(a))}px;left:${view.x+(Math.min(...side)-125)*view.k}px;width:${(Math.max(...side)-Math.min(...side)+250)*view.k}px;right:auto"><span>${t}</span></div>`;
   for(let c=Math.floor(first/100)*100;c<=now;c+=100){
     const top=at(Math.max(c,first)),bottom=at(Math.min(c+100,now));
     if(bottom>0&&top<h&&(c/100)%2===0)html+=`<div class="band" style="top:${top}px;height:${bottom-top}px"></div>`;
@@ -303,7 +305,7 @@ $("#search").addEventListener("change",e=>{
   if(p){view_("tree");choose(p.id);center(p.id);e.target.value=""}
 });
 document.querySelectorAll("header [data-line]").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll("header [data-line]").forEach(x=>x.classList.toggle("on",x===b));lineFilter=b.dataset.line;paint();
+  document.querySelectorAll("header [data-line]").forEach(x=>x.classList.toggle("on",x===b));lineFilter=b.dataset.line;paint();drawAxis();
 });
 $("#moves").onclick=()=>{
   if(relateFrom)endRelate();
