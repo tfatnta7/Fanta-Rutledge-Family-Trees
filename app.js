@@ -100,6 +100,26 @@ function timeline(g,units,edges){
   const [ly,lp]=scale[scale.length-1];if(now>ly)scale.push([now,lp+(now-ly)*PX]);
   return Math.max(...cards.map(c=>c.top+c.n.height),yAt(now))+60;
 }
+// Pulls the cards in from the sides: keeps their left-to-right order, then slides each one
+// towards its parents and children wherever there is free room at its height.
+function pack(g,units,edges){
+  const STEP=244,list=units.map(u=>({id:u.id,n:g.node(u.id)})).sort((a,b)=>a.n.x-b.n.x),x0=list[0]?.n.x||0;
+  const beside=(a,b)=>Math.abs(a.n.y-b.n.y)<(a.n.height+b.n.height)/2+14;
+  const placed=[];
+  for(const c of list){c.near=list.filter(o=>o!==c&&beside(o,c));c.n.x=Math.max(x0+(c.n.x-x0)*.3,...placed.filter(o=>beside(o,c)).map(o=>o.n.x+STEP));placed.push(c)}
+  const order=new Map(list.map((c,i)=>[c,i]));
+  const kin=new Map(list.map(c=>[c,edges.flatMap(e=>e.from===c.id?[g.node(e.to)]:e.to===c.id?[g.node(e.from)]:[])]));
+  for(let pass=0;pass<30;pass++)for(const c of pass%2?list:[...list].reverse()){
+    const k=kin.get(c);if(!k.length)continue;
+    const want=k.reduce((s,n)=>s+n.x,0)/k.length;
+    const lo=Math.max(x0,...c.near.filter(o=>order.get(o)<order.get(c)).map(o=>o.n.x+STEP));
+    const hi=Math.min(...c.near.filter(o=>order.get(o)>order.get(c)).map(o=>o.n.x-STEP));
+    if(lo<=hi)c.n.x=Math.min(hi,Math.max(lo,want));
+  }
+  const left=Math.min(...list.map(c=>c.n.x));
+  for(const c of list)c.n.x+=145-left;
+  return Math.max(...list.map(c=>c.n.x))+145;
+}
 function yAt(year){
   let i=1;while(i<scale.length-1&&scale[i][0]<year)i++;
   const [a,b]=[scale[i-1],scale[i]||scale[i-1]];
@@ -112,7 +132,7 @@ function drawAxis(){
   // When the Fantas crossed the Atlantic.
   // The band covers only the side of the chart where those who migrated sit.
   const side=[...people.values()].filter(p=>p.arrived&&p.line==="F"&&pos[p.id]).map(p=>pos[p.id].x);
-  for(const [a,b,t] of [[1865,1870,"⛵ Fantas move from Bohemia to America, c. 1865–70"],[1880,1881,"⛵ Antonie Kovarik arrives, 1880"]])
+  for(const [a,b,t] of [[1865,1870,"⛵ Fantas arrive c. 1865–70"],[1880,1881,"⛵ Antonie arrives 1880"]])
     if(a>=first&&side.length&&(!lineFilter||lineFilter==="F"))html+=`<div class="move" style="top:${at(a)}px;height:${Math.max(3,at(b)-at(a))}px;left:${view.x+(Math.min(...side)-125)*view.k}px;width:${(Math.max(...side)-Math.min(...side)+250)*view.k}px;right:auto"><span>${t}</span></div>`;
   for(let c=Math.floor(first/100)*100;c<=now;c+=100){
     const top=at(Math.max(c,first)),bottom=at(Math.min(c+100,now));
@@ -152,7 +172,7 @@ function openPage(line){closeDock();selected=null;spot=null;panel.hidden=true;mi
 // The opening view fills the screen at a readable size; drag to see the rest, or press Fit all.
 function home(){
   const W=stage.clientWidth,H=stage.clientHeight,top=lineFilter&&innerWidth>=700?70:36;
-  const k=Math.min(.9,Math.max(W/size.w,(H-top)/size.h,innerWidth<700?.55:.5));
+  const k=Math.min(1.1,Math.max(W/size.w,(H-top)/size.h,innerWidth<700?.55:.5));
   const me=pos[lineFilter?"":"tanner"], mid=me?me.x:size.w/2;
   const x=size.w*k<=W?(W-size.w*k)/2:Math.min(0,Math.max(W-size.w*k,W/2-mid*k));
   const y=size.h*k<=H-top?top+(H-top-size.h*k)/2:lineFilter?top:H-size.h*k;
@@ -160,11 +180,11 @@ function home(){
 }
 // Someone who isn't on this family page is shown on the overview.
 function reveal(ids){if(lineFilter&&(ids||[]).some(i=>people.has(i)&&!pos[i]))setPage("")}
-addEventListener("popstate",()=>{if(location.hash==="#immigration")view_("imm");else if(fromHash()!==lineFilter||!$("#imm").hidden)openPage(fromHash())});
+addEventListener("popstate",()=>{if(docView())view_(docView());else if(fromHash()!==lineFilter||!$("#imm").hidden)openPage(fromHash())});
 function draw(){
   const {g,units,edges,unitOf}=layout();
   const height=timeline(g,units,edges);
-  size={w:g.graph().width,h:height}; pos={};
+  size={w:pack(g,units,edges),h:height}; pos={};
   const paths=edges.map(e=>{
     const a=g.node(e.from),b=g.node(e.to),to=units.find(u=>u.id===e.to);
     const x2=b.x, y1=a.y+a.height/2, y2=b.y-b.height/2, my=Math.max(y1,y2-60);
@@ -597,22 +617,32 @@ function drawStories(){
     <div>${s.who.filter(id=>people.has(id)).map(id=>`<button class="chip" data-person="${id}">${esc(people.get(id).name)}</button>`).join("")}</div>
     ${s.line==="R"?"":`<button class="on" data-route="${i}">See the route on the map</button>`}</article>`).join("")+"</div></div>";
 }
+function drawFacts(){
+  const dated=[...people.values()].map(p=>yearOf(p.born)).filter(Boolean);
+  const nums=[[people.size,"relatives on the tree"],[Math.min(...dated),"earliest birth year found"],[new Date().getFullYear()-Math.min(...dated),"years of family history"],[4,"countries of origin found: Bohemia, Sweden, Germany, Norway"]];
+  $("#imm").innerHTML=`<div class="wrap"><h2>Fun facts</h2><p class="d">Pulled from the records linked on each profile. Tap a name to find them on the tree.</p>
+    <div class="nums">${nums.map(([n,t])=>`<div><b>${n}</b><span>${esc(t)}</span></div>`).join("")}</div><div class="stories">`+FACTS.map(([line,title,text,who])=>`<article data-l="${line}">
+    <h3>${esc(title)}</h3><p>${esc(text)}</p>
+    <div>${who.filter(id=>people.has(id)).map(id=>`<button class="chip" data-person="${id}">${esc(people.get(id).name)}</button>`).join("")}</div></article>`).join("")+"</div></div>";
+}
+const DOCS={imm:"#immigration",facts:"#facts"};
+const docView=()=>Object.keys(DOCS).find(k=>DOCS[k]===location.hash)||"";
 $("#imm").addEventListener("click",e=>{
   const p=e.target.closest("[data-person]"),r=e.target.closest("[data-route]");
   if(p){openPage("");choose(p.dataset.person);center(p.dataset.person)}
   else if(r){const line=STORIES[r.dataset.route].line;mapFocus=ROUTES.filter(x=>x[0]===line&&x[4]).flatMap(x=>arch(x[1],x[2],.22));view_("map")}
 });
 function view_(v){
-  const m=v==="map",imm=v==="imm",tree=!m&&!imm;
+  const m=v==="map",doc=v in DOCS,tree=!m&&!doc;
   if(m&&!window.L){$("#hint").textContent="The map couldn't load. Check your connection and reload.";$("#hint").hidden=false;return}
-  $("#map").hidden=!m;$("#imm").hidden=!imm;world.hidden=!tree;$("#axis").hidden=!tree;$("#zoom").hidden=!tree;$("#hint").hidden=!tree;
-  $("#vmap").classList.toggle("on",m);$("#vtree").classList.toggle("on",tree);$("#vimm").classList.toggle("on",imm);
-  if(imm){if(location.hash!=="#immigration")history.pushState(null,"","#immigration");drawStories()}
-  else if(location.hash==="#immigration")history.replaceState(null,"",lineFilter?"#"+PAGES[lineFilter]:location.pathname+location.search);
+  $("#map").hidden=!m;$("#imm").hidden=!doc;world.hidden=!tree;$("#axis").hidden=!tree;$("#zoom").hidden=!tree;$("#hint").hidden=!tree;
+  $("#vmap").classList.toggle("on",m);$("#vtree").classList.toggle("on",tree);$("#vimm").classList.toggle("on",v==="imm");$("#vfun").classList.toggle("on",v==="facts");
+  if(doc){if(location.hash!==DOCS[v])history.pushState(null,"",DOCS[v]);v==="imm"?drawStories():drawFacts();$("#imm").scrollTop=0}
+  else if(docView())history.replaceState(null,"",lineFilter?"#"+PAGES[lineFilter]:location.pathname+location.search);
   if(!tree){selected=null;panel.hidden=true;paint()}
   if(m)drawMap();
 }
-$("#vmap").onclick=()=>{closeDock();view_("map")};$("#vtree").onclick=()=>view_("tree");$("#vimm").onclick=()=>{closeDock();view_("imm")};
+$("#vmap").onclick=()=>{closeDock();view_("map")};$("#vtree").onclick=()=>view_("tree");$("#vimm").onclick=()=>{closeDock();view_("imm")};$("#vfun").onclick=()=>{closeDock();view_("facts")};
 
 async function connect(){
   const btn=$("#auth");
@@ -637,7 +667,7 @@ async function connect(){
   btn.onclick=()=>auth.currentUser?Au.signOut(auth):Au.signInWithPopup(auth,new Au.GoogleAuthProvider()).catch(e=>$("#hint").textContent="Sign-in failed: "+e.message);
 }
 build();
-if(location.hash==="#immigration"){render();home();view_("imm")}else if(fromHash())openPage(fromHash());else{render();home()}
+if(docView()){render();home();view_(docView())}else if(fromHash())openPage(fromHash());else{render();home()}
 addEventListener("resize",drawAxis);
 connect().catch(()=>$("#hint").textContent="Editing service couldn't be reached. The tree is still viewable.");
 })();

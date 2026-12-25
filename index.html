@@ -62,7 +62,7 @@ dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:3
 .tick{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
 .tick span{position:absolute;left:8px;top:-9px;padding:0 7px;border-radius:8px;background:var(--panel);font-size:11px;font-weight:600;color:var(--muted)}
 .move{position:absolute;left:0;right:0;background:color-mix(in srgb,var(--warn) 16%,transparent);border-top:2px dashed var(--warn)}
-.move span{position:absolute;right:8px;top:2px;padding:0 7px;border-radius:8px;background:var(--panel);font-size:11px;font-weight:600;color:var(--warn);white-space:nowrap}
+.move span{position:absolute;z-index:2;right:8px;top:2px;padding:0 7px;border-radius:8px;background:var(--panel);font-size:11px;font-weight:600;color:var(--warn);white-space:nowrap}
 .ship{color:var(--warn);white-space:nowrap}
 #dock{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));max-height:60%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 18px;box-shadow:0 16px 48px #0006;z-index:1002;cursor:auto}
 #dock h3{margin:0 36px 8px 0;font-size:16px}#dock p{margin:6px 0 10px}#dock label{font-size:12px;color:var(--muted);min-width:0}#dock select{display:block;width:100%;margin-top:3px}
@@ -72,7 +72,8 @@ dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:3
 @media (max-width:700px){header{gap:6px;padding:8px}header h1{width:100%;font-size:15px}header button,header input{padding:5px 9px;font-size:12px}#search{flex:1;min-width:120px}#hint,#backup{display:none}}
 .tick.today{border-color:var(--warn)}.tick.today span{color:var(--warn)}
 #imm{position:absolute;inset:0;overflow:auto;touch-action:pan-y;cursor:auto;padding:18px 16px 32px}
-.wrap{max-width:1500px;margin:0 auto}.wrap h2{margin:0}.wrap>.d{font-size:13px;margin:4px 0 14px}
+.wrap{margin:0 auto}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:14px}.nums>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}.nums b{display:block;font-size:26px;line-height:1.2}.nums span{font-size:12px;color:var(--muted)}.wrap h2{margin:0}.wrap>.d{font-size:13px;margin:4px 0 14px}
 .stories{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .stories article{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:14px 16px;box-shadow:0 6px 18px #1020400f}
 .stories h3{margin:0 0 6px;color:var(--c);font-size:12px;text-transform:uppercase;letter-spacing:.08em}.route{font-size:17px;line-height:1.3}.route span{color:var(--c)}
@@ -87,7 +88,7 @@ path.flow{stroke-dasharray:9 7;animation:flow 1.6s linear infinite}@keyframes fl
 <header>
   <h1>Fanta &amp; Rutledge Family Tree</h1>
   <button id="tour">▶ Start here</button>
-  <span><button id="vtree" class="on">Tree</button> <button id="vmap">Map</button> <button id="vimm">Immigration</button></span>
+  <span><button id="vtree" class="on">Tree</button> <button id="vmap">Map</button> <button id="vimm">Immigration</button> <button id="vfun">Fun facts</button></span>
   <input id="search" type="search" list="names" placeholder="Find a relative…" aria-label="Find a relative"><datalist id="names"></datalist>
   <span><button data-line="" class="on">Overview</button> <button data-line="F">Fanta</button> <button data-line="R">Rutledge</button> <button data-line="BW">Baldwin</button> <button data-line="S">Swanson</button></span>
   <button id="moves">⛵ Migration</button>
@@ -129,8 +130,8 @@ path.flow{stroke-dasharray:9 7;animation:flow 1.6s linear infinite}@keyframes fl
 <script src="data.js?v=13"></script>
 <script src="stories.js?v=15"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="places.js?v=1"></script>
+<script src="places.js?v=2"></script>
 <script src="config.js"></script>
-<script src="app.js?v=17"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>

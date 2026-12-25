@@ -63,3 +63,22 @@ sure:"The birthplaces come from the 1930 census.",open:"The immigrants' names, t
 text:["No immigrant has been found on the Rutledge side. The family was already in America by the early 1800s.","The furthest back we can see is John R. Rutledge, born in 1842 (possibly in Tennessee), and the Asher family: Charles born about 1809 in Virginia and Sarah about 1810 in Kentucky."],
 sure:"Nothing is claimed about a home country: no record found so far names one.",open:"Who first crossed the ocean, from where, and when."}
 ];
+// Fun facts: [family colour, heading, fact, people]. Each comes from a record already linked on those profiles.
+window.FACTS=[
+["S","Two grandmothers, one city","Tanner and Taylor's two grandmothers, Gail and Sherry, were both born in Chicago, in 1939 and 1947.",["gail","sherry"]],
+["BW","Print-shop salesmen","In 1930 two of Tanner and Taylor's 2nd great-grandfathers were in Chicago selling machines for the print trade: Walter Swanson sold bookbinding machines and Otto Sandvik sold printing machinery.",["walter-s","otto"]],
+["R","Three generations in blue","William Arthur Rutledge, his son Charles Sr. and his grandson Charles Jr. were all police officers.",["wm-arthur","charles-sr","charles-jr"]],
+["R","Police cadet to Vietnam","A friend wrote that he and Chuck Rutledge were hired as police cadets together in September 1964, and also served together in Vietnam.",["charles-jr"]],
+["R","A Union soldier","John R. Rutledge served in the 1st Tennessee Infantry on the Union side. The regiment was organized in Garrard County, Kentucky, where he married Sallie Asher in 1865.",["john-r","sarah-a"]],
+["F","A family of millers","Frank Fanta was a master miller in Beroun by 1856. His father was a journeyman miller, and an 1824 entry calls his grandfather a master miller too.",["frank1","frank-sr","frantisek-sr"]],
+["F","Love in Rokycany, 1811","Anna Šíma was a clothmaker's widow when she married František Fanta, a journeyman miller, on May 28, 1811.",["anna-sima","frank-sr"]],
+["F","The furrier","Anna's father, Matěj Šíma, was a master furrier and burgher of Rokycany.",["matej"]],
+["F","A house number from 1849","Joseph Fanta was born on February 22, 1849, at house No. 29 in the Pilsen suburb of Beroun. His sister Mary was born at house No. 96 in 1856.",["joseph","mary-h"]],
+["F","Part of a wave","Cleveland had three Czech families in 1850 and 696 by 1870. The Fantas were among those who arrived in the 1860s.",["frank1","anna-s"]],
+["F","94 years","Mary Fanta Hrabak was born in Bohemia in 1856 and died in Ohio in 1950. That is the longest life found so far among relatives with full dates.",["mary-h"]],
+["F","Bay Village firsts","Vera Wuebker was in the first senior class to graduate in Bay Village, in 1927. Her father was West Dover's first rural postman.",["vera"]],
+["S","Working at 13","Walter Swanson was already working as a bank errand boy at age 13.",["walter-s"]],
+["S","Nine children","The 1910 census records that Selma, who came from Germany, had nine children and that German was her native language.",["selma-l"]],
+["BW","Gray hair, blue eyes","No photo needed for one detail: Sebre Baldwin's World War I draft card records that he had gray hair and blue eyes.",["sebre"]],
+["S","Keeping the highways moving","In 1930 Eslie Taylor, Billie Jo's father, was a motor mechanic for the Texas state highway.",["eslie-t"]]
+];
