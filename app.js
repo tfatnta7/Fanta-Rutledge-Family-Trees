@@ -156,9 +156,68 @@ function show(id){
    ${(p.sources||[]).length?`<h3>Sources</h3>${p.sources.filter(s=>/^https:\/\//.test(s.u)).map(s=>`<div><a style="color:var(--f)" href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">${esc(s.t)}</a></div>`).join("")}`:""}
    ${chips("Parents",parentsOf(id))}${spousesOf(id).length?`<h3>Spouse / partner</h3>${spousesOf(id).map(i=>`<button class="chip" data-go="${esc(i)}">${esc(people.get(i).name)}${statusOf(id,i)?` · ${esc(statusOf(id,i))}`:""}</button>`).join("")}`:""}${chips("Siblings",siblingsOf(id))}${chips("Children",childrenOf(id))}
    <h3>Traced</h3><div>${walk(id,parentsOf).size} ancestors · ${walk(id,childrenOf).size} descendants</div>
+   <div id="album"></div>
    <p>${canEdit?'<button data-edit class="on">Edit profile</button>':""}</p>`;
-  panel.hidden=false; paint();
+  panel.hidden=false; paint(); album(id);
 }
+
+// Family album: any number of photos per person, visible only to invited relatives.
+let shots=[], shotsFor=null, unwatch=null, shotAt=0;
+const stopAlbum=()=>{unwatch?.();unwatch=null;shotsFor=null;shots=[]};
+function ageAt(p,date){
+  const by=yearOf(p.born),py=yearOf(date);if(!by||!py||py<by)return "";
+  const a=Date.parse(p.born),b=Date.parse(date),exact=/^[A-Z][a-z]{2} \d/.test(p.born)&&/^[A-Z][a-z]{2} \d/.test(date)&&b>=a;
+  const months=exact?Math.floor((b-a)/2629800000):(py-by)*12;
+  return exact&&months<24?`${months} month${months===1?"":"s"} old`:`${exact?"":"about "}age ${Math.floor(months/12)}`;
+}
+const shotLabel=s=>[s.date,ageAt(people.get(s.person)||{},s.date),s.caption].filter(Boolean).join(" · ");
+function album(id){
+  const box=$("#album");if(!box||!fb?.watch)return;
+  if(!canEdit){stopAlbum();box.innerHTML='<h3>Photo album</h3><div class="d">Invited relatives can sign in to see and add photos.</div>';return}
+  box.innerHTML=`<h3>Photo album</h3><div id="shots" class="shots"></div>
+   <form id="upload"><input type="file" name="files" accept="image/*" multiple required aria-label="Photos to add">
+   <input name="date" placeholder="When? e.g. 2025 or Jun 4, 2025" aria-label="When the photos were taken">
+   <input name="caption" placeholder="Caption (optional)" maxlength="200" aria-label="Caption"><button class="on">Add to album</button></form>
+   <div class="d">Only invited relatives can see the album.</div>`;
+  if(shotsFor!==id){
+    stopAlbum();shotsFor=id;
+    unwatch=fb.watch(id,list=>{shots=list.sort((a,b)=>(yearOf(a.date)||9999)-(yearOf(b.date)||9999)||(Date.parse(a.date)||0)-(Date.parse(b.date)||0)||a.ts-b.ts);drawShots()},
+      err=>{const g=$("#shots");if(g)g.textContent=err.code==="permission-denied"?"The album isn't switched on yet. The site owner needs to publish the new Firestore rules.":"Couldn't load photos: "+err.message;const f=$("#upload");if(f)f.hidden=true;shotsFor=null});
+  }else drawShots();
+}
+function drawShots(){
+  const g=$("#shots");if(!g||selected!==shotsFor)return;
+  g.innerHTML=shots.length?shots.map((s,i)=>`<button type="button" data-shot="${i}" title="${esc(shotLabel(s))}"><img src="${esc(safeImg(s.img))}" alt="${esc(shotLabel(s)||"Photo")}" loading="lazy"><span>${esc(s.date||"")}</span></button>`).join(""):'<div class="d">No photos yet.</div>';
+}
+function openShot(i){
+  if(!shots.length)return;shotAt=(i+shots.length)%shots.length;const s=shots[shotAt];
+  $("#shotimg").src=safeImg(s.img);$("#shotimg").alt=shotLabel(s)||"Photo";
+  $("#shottext").textContent=[shotLabel(s),`${shotAt+1} of ${shots.length}`,s.by&&`added by ${s.by}`].filter(Boolean).join(" · ");
+  if(!$("#viewer").open)$("#viewer").showModal();
+}
+panel.addEventListener("click",e=>{const b=e.target.closest("[data-shot]");if(b)openShot(+b.dataset.shot)});
+panel.addEventListener("submit",async e=>{
+  if(e.target.id!=="upload")return;e.preventDefault();
+  const f=e.target,btn=f.querySelector("button"),id=selected,files=[...f.elements.files.files],date=f.elements.date.value.trim(),caption=f.elements.caption.value.trim(),failed=[];
+  btn.disabled=true;
+  for(const [i,file] of files.entries()){
+    btn.textContent=`Adding ${i+1} of ${files.length}…`;
+    try{
+      let img=await shrink(file,1600,.82);
+      if(img.length>900000)img=await shrink(file,1100,.75);
+      await fb.addPhoto({person:id,img,date,caption});
+    }catch(err){failed.push(`${file.name}: ${err.name==="InvalidStateError"?"this file type isn't supported (save it as JPG first)":err.message}`)}
+  }
+  f.reset();btn.disabled=false;btn.textContent="Add to album";
+  if(failed.length)alert("Not added:\n"+failed.join("\n"));
+});
+$("#shotprev").onclick=()=>openShot(shotAt-1);$("#shotnext").onclick=()=>openShot(shotAt+1);
+$("#shotclose").onclick=()=>$("#viewer").close();
+$("#viewer").addEventListener("keydown",e=>{if(e.key==="ArrowLeft")openShot(shotAt-1);if(e.key==="ArrowRight")openShot(shotAt+1)});
+$("#shotdel").onclick=async()=>{
+  const s=shots[shotAt];if(!s||!confirm("Delete this photo from the album for everyone?"))return;
+  try{await fb.removePhoto(s.id);$("#viewer").close()}catch(err){alert("Not deleted: "+err.message)}
+};
 function relationship(a,b){
   const depth=id=>{const d=new Map([[id,0]]),q=[id];for(let i=0;i<q.length;i++)for(const p of parentsOf(q[i]))if(!d.has(p)){d.set(p,d.get(q[i])+1);q.push(p)}return d};
   const A=depth(a),B=depth(b),common=[...A.keys()].filter(k=>B.has(k)).sort((x,y)=>A.get(x)+B.get(x)-A.get(y)-B.get(y));
@@ -250,9 +309,10 @@ function edit(id){
   F.p1.value=p.parents?.[0]||"";F.p2.value=p.parents?.[1]||"";F.unverified.checked=!!p.unverified;
   closeCals();$("#remove").hidden=!id;dlg.showModal();
 }
-async function shrink(file){
-  const img=await createImageBitmap(file),s=Math.min(1,320/Math.max(img.width,img.height)),c=document.createElement("canvas");
-  c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.8);
+// Redrawing on a canvas also drops hidden photo data such as GPS location.
+async function shrink(file,max=320,quality=.8){
+  const img=await createImageBitmap(file),s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");
+  c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c.toDataURL("image/jpeg",quality);
 }
 async function save(id,data){
   try{await fb.save(id,data);return true}catch(err){alert("Not saved: "+err.message);return false}
@@ -349,7 +409,10 @@ async function connect(){
   const base="https://www.gstatic.com/firebasejs/10.14.1/firebase-";
   const [A,Au,S]=await Promise.all(["app","auth","firestore"].map(m=>import(base+m+".js")));
   const app=A.initializeApp(FIREBASE_CONFIG),auth=Au.getAuth(app),db=S.getFirestore(app);
-  fb={save:(id,data)=>S.setDoc(S.doc(db,"people",id),data,{merge:true})};
+  fb={save:(id,data)=>S.setDoc(S.doc(db,"people",id),data,{merge:true}),
+    watch:(person,next,fail)=>S.onSnapshot(S.query(S.collection(db,"photos"),S.where("person","==",person)),snap=>next(snap.docs.map(d=>({...d.data(),id:d.id}))),fail),
+    addPhoto:data=>S.addDoc(S.collection(db,"photos"),{...data,by:auth.currentUser.email,ts:Date.now()}),
+    removePhoto:id=>S.deleteDoc(S.doc(db,"photos",id))};
   S.onSnapshot(S.collection(db,"people"),snap=>{overrides={};snap.forEach(d=>overrides[d.id]=d.data());build();render();if(map&&!$("#map").hidden)drawMap();if(selected&&!panel.hidden)show(selected)},
     err=>$("#hint").textContent="Couldn't load family edits: "+err.message);
   Au.onAuthStateChanged(auth,async user=>{

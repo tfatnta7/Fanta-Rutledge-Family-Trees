@@ -11,6 +11,16 @@ service cloud.firestore {
       allow create, update: if invited();
       allow delete: if false;
     }
+    // Album photos: only invited relatives can see, add or delete them.
+    match /photos/{id} {
+      allow read, delete: if invited();
+      allow create: if invited()
+        && request.resource.data.person is string
+        && request.resource.data.img is string
+        && request.resource.data.img.size() < 1000000
+        && request.resource.data.by == request.auth.token.email;
+      allow update: if false;
+    }
     match /editors/{email} {
       allow get: if request.auth != null && request.auth.token.email.lower() == email;
       allow list, write: if false;

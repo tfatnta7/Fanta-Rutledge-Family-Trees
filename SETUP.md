@@ -12,6 +12,11 @@
 **Firestore** > Data > collection `editors` > add a document whose **ID is their Google email in lowercase**.
 Add any field, for example `name`. Add yourself first. Delete the document to remove access.
 
+## Photo albums
+Each profile has an album that only invited relatives can see. It needs the current `firestore.rules`:
+**Firestore** > Rules > replace everything with the file's contents > Publish.
+Photos are stored as reduced copies, so keep your originals. "Download backup" does not include album photos.
+
 ## Good to know
-- Anyone with the link can view everything, including photos and notes. Don't add private details about living people.
+- Anyone with the link can view the tree, including profile portraits and notes (album photos are the exception). Don't add private details about living people.
 - Edits are stored in Firestore on top of `data.js`. "Download backup" saves the full current tree.
