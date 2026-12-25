@@ -32,6 +32,20 @@ const short=d=>String(d||"").replace(/^[A-Z][a-z]{2} \d{1,2}, /,"");
 const initials=n=>n.replace(/^Dr\. /,"").split(/\s+/).map(w=>w[0]).filter(c=>/\p{L}/u.test(c)).slice(0,2).join("");
 const avatar=p=>safeImg(p.photo)?`<img class="av" src="${esc(p.photo)}" alt="">`:`<span class="av">${esc(initials(p.name))}</span>`;
 
+// Someone married more than once gets a labelled strip above each spouse, in marriage order.
+const STRIP=24, firstName=id=>people.get(id).name.split(" ")[0];
+const wed=id=>yearOf(people.get(id).married)||9999;
+function strips(u){
+  const hub=u.members.find(m=>spousesOf(m).length>1);
+  if(!hub)return {};
+  const rest=u.members.filter(m=>m!==hub).sort((a,b)=>wed(a)-wed(b)), out={};
+  u.members=[hub,...rest];
+  rest.forEach((id,i)=>{
+    const kids=childrenOf(hub).filter(c=>parentsOf(c).includes(id)).sort((a,b)=>(yearOf(people.get(a).born)||9999)-(yearOf(people.get(b).born)||9999)).map(firstName);
+    out[id]=`${["1st","2nd","3rd"][i]||i+1+"th"} marriage${wed(id)<9999?" "+wed(id):""}${kids.length?`: ${kids.join(", ")}`:""}`;
+  });
+  return out;
+}
 // Spouses share one card; dagre ranks the cards so generations line up.
 function layout(){
   const unitOf={}, units=[];
@@ -39,12 +53,12 @@ function layout(){
     if(unitOf[p.id])continue;
     const members=[p.id,...spousesOf(p.id).filter(s=>!unitOf[s])];
     const u={id:"u"+units.length,members};
-    members.forEach(m=>unitOf[m]=u); units.push(u);
+    members.forEach(m=>unitOf[m]=u); units.push(u); u.strips=strips(u);
   }
   const g=new dagre.graphlib.Graph({multigraph:true});
   g.setGraph({rankdir:"TB",nodesep:28,ranksep:80,marginx:40,marginy:40});
   g.setDefaultEdgeLabel(()=>({}));
-  units.forEach(u=>g.setNode(u.id,{width:230,height:58*u.members.length+2}));
+  units.forEach(u=>g.setNode(u.id,{width:230,height:58*u.members.length+STRIP*Object.keys(u.strips).length+2}));
   const edges=[];
   for(const p of people.values()){
     const byUnit=new Map();
@@ -120,10 +134,11 @@ function render(){
   }).join("");
   const cards=units.map(u=>{
     const n=g.node(u.id), left=n.x-n.width/2, top=n.y-n.height/2;
+    let used=0;
     return `<div class="unit" style="left:${left}px;top:${top}px">`+u.members.map((id,i)=>{
-      const p=people.get(id); pos[id]={x:n.x,y:top+29+58*i};
+      const p=people.get(id), strip=u.strips[id]; if(strip)used+=STRIP; pos[id]={x:n.x,y:top+29+58*i+used};
       const st=u.members.map(o=>o!==id&&spousesOf(id).includes(o)?statusOf(id,o):"").find(Boolean)||"";
-      return `<button class="p" data-l="${esc(p.line)}" data-id="${esc(id)}">${avatar(p)}<span><span class="n">${esc(p.name)}</span><br><span class="d">${esc(years(p))}${p.arrived?` <span class="ship" title="Came to America">⛵ ${esc(p.arrived)}</span>`:""}</span>${i&&st?` <span class="tag">${esc(st)}</span>`:""}</span>${p.flag?'<span class="fl" title="Needs verification">⚠</span>':""}</button>`;
+      return `${strip?`<div class="wed" title="${esc(strip)}">${esc(strip)}</div>`:""}<button class="p" data-l="${esc(p.line)}" data-id="${esc(id)}">${avatar(p)}<span><span class="n">${esc(p.name)}</span><br><span class="d">${esc(years(p))}${p.arrived?` <span class="ship" title="Came to America">⛵ ${esc(p.arrived)}</span>`:""}</span>${i&&st?` <span class="tag">${esc(st)}</span>`:""}</span>${p.flag?'<span class="fl" title="Needs verification">⚠</span>':""}</button>`;
     }).join("")+"</div>";
   }).join("");
   world.innerHTML=`<svg width="${size.w}" height="${size.h}">${paths}</svg>${cards}`;

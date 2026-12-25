@@ -54,6 +54,20 @@ alma:{sources:[anc],flag:"A record index spells her name Alma Alberta Black. You
 "anna-j":{story:"Born in Cleveland to Anton Jedlicka and Lillian Burda. She married Charles Fanta on May 2, 1904.",notes:"Confidence: very high, about 98%, from the 1904 marriage record.",sources:[w04]},
 sherry:{died:"2005",story:"Listed as Sherilyn (née Swanson) in her husband's obituary.",sources:[chuck]}
 };
+// Rutledge line, checked against records on Dec 24, 2026.
+const pen=dc("Civil War pension index card","QJDP-36L6"), h50=dc("1850 census, Claiborne Co., TN","MCDH-MBS"), c1880=dc("1880 census, Bryantsville, KY","MCCV-C7S"), m21=dc("1921 marriage record, Butler Co., OH","ZZBM-9CMM"), c40=dc("1940 census, Wellston, OH","KWF7-PWP"), m65=dc("1865 marriage record, Garrard Co., KY","Q2Q8-1PGV"), kd=dc("Kentucky death record","QVJ5-VBZX");
+const rut={
+james:{notes:"Confidence that he connects to this family: unproven. No record linking him to Thomas has been found.",sources:[]},
+thomas:{notes:"Confidence: unproven. No record has been found linking Thomas to James, or William to Thomas.",sources:[]},
+william:{unverified:true,flag:"The link to Thomas Rutledge is not verified.",notes:"Confidence that Thomas is his father: unproven. No record found.",sources:[]},
+nancy:{story:"By 1850 she had remarried and appears as Nancy Hooper, age 30, born in Virginia, living in Claiborne County, Tennessee with her sons Nelson and John Rutledge.",sources:[h50]},
+nelson:{notes:"The 1850 census lists him at 11 in the Hooper household with his brother John.",sources:[h50]},
+"john-r":{job:"Union soldier, Company B, 1st Tennessee Infantry",story:"He served in the 1st Tennessee Infantry (Union), which was organized at Camp Dick Robinson in Garrard County, Kentucky. He married Sallie Asher in that county in 1865. In 1887 she filed for a widow's pension on his service.",notes:"Confidence that the soldier and Sallie's husband are the same man: very high (pension card names Sallie M.). Confidence that he is the son of William and Nancy of Tennessee: about 80%. His age and regiment fit, but the 1880 census says his children's father was born in Kentucky.",sources:[pen,h50,m65]},
+"c-anderson":{notes:"Confidence that John R. and Sallie Asher are his parents: very high, about 99% (death record and 1880 census).",sources:[kd,c1880]},
+"wm-arthur":{story:"Born August 16, 1900 in Garrard County, Kentucky. He married Alma Black in Butler County, Ohio in 1921.",notes:"Confidence that Charles Anderson and Millie are his parents: very high, about 99% (1921 marriage record names both).",sources:[m21]},
+"charles-sr":{notes:"Confidence that William Arthur and Alma are his parents: about 95% (1940 census lists Charles, born about 1923 in Ohio, as their child).",sources:[c40]}
+};
+for(const [id,v] of Object.entries(rut))add[id]={...add[id],...v,sources:[...((add[id]||{}).sources||[]),...v.sources]};
 const fam="The family left Bohemia about 1865 or 1866 and was in Cleveland by 1870: the youngest child was born in Bohemia about 1865. No ship record has been found yet.";
 const moves={frank1:fam,"anna-s":fam,catharine:fam,christina:fam,"mary-h":fam,"barbara-p":fam,"frank-1863":fam,
 joseph:"His 1900 census says he arrived in 1865 and his 1910 census says 1866. No ship record has been found yet.",
