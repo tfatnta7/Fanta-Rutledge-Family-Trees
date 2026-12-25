@@ -76,6 +76,7 @@ window.FACTS=[
 ["F","A house number from 1849","Joseph Fanta was born on February 22, 1849, at house No. 29 in the Pilsen suburb of Beroun. His sister Mary was born at house No. 96 in 1856.",["joseph","mary-h"]],
 ["F","Part of a wave","Cleveland had three Czech families in 1850 and 696 by 1870. The Fantas were among those who arrived in the 1860s.",["frank1","anna-s"]],
 ["F","94 years","Mary Fanta Hrabak was born in Bohemia in 1856 and died in Ohio in 1950. That is the longest life found so far among relatives with full dates.",["mary-h"]],
+["F","Inventor at Procter & Gamble","Dr. Wayne Fanta is named as inventor on Procter & Gamble patents for insecticide compounds from the 1970s, one shared with Joel Shulman. Family confirms he worked at P&G, and so did his son Keith.",["wayne","keith"]],
 ["F","Bay Village firsts","Vera Wuebker was in the first senior class to graduate in Bay Village, in 1927. Her father was West Dover's first rural postman.",["vera"]],
 ["S","Working at 13","Walter Swanson was already working as a bank errand boy at age 13.",["walter-s"]],
 ["S","Nine children","The 1910 census records that Selma, who came from Germany, had nine children and that German was her native language.",["selma-l"]],

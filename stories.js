@@ -50,7 +50,7 @@ frank2:{story:"Son of Joseph and Antonie Kovarik.",notes:"Confidence: high, abou
 irwin:{story:"He married Vera Wuebker of Bay Village in 1936.",sources:[bay,wt]},
 vera:{job:"Worked in the Bay High School guidance counselor's office",story:"Vera Anna Wuebker was in the first senior class to graduate in Bay Village, in 1927. Her father, Ernest Wuebker, was West Dover's first rural postman. She married Herb (Irwin) Fanta in 1936.",sources:[bay]},
 ronald:{place:"Westlake, OH",story:"His 2015 obituary names him as the son of Irwin and Vera and the brother of Dr. Wayne Fanta. He was 72.",sources:[ron],flag:""},
-wayne:{born:"Jan 13, 1939",died:"Dec 28, 2017",job:"Inventor on Procter & Gamble patents",story:"Wayne I. Fanta of Colerain Township, near Cincinnati, is named as inventor on Procter & Gamble patents for insecticide compounds from the 1970s, one of them shared with Joel I. Shulman. The match to this Wayne rests on his name and the Cincinnati area. His obituary remembers him as a father of three and a grandfather of 15.",sources:[pat,pat2,way,ron,wt],flag:""},
+wayne:{born:"Jan 13, 1939",died:"Dec 28, 2017",job:"Inventor on Procter & Gamble patents",story:"Wayne I. Fanta of Colerain Township, near Cincinnati, is named as inventor on Procter & Gamble patents for insecticide compounds from the 1970s, one of them shared with Joel I. Shulman. Tanner confirmed that Wayne worked at Procter & Gamble, as did his father Keith, so the patents are his. His obituary remembers him as a father of three and a grandfather of 15.",sources:[pat,pat2,way,ron,wt],flag:""},
 "charles-sr":{born:"May 17, 1923",died:"Jan 27, 2009",place:"Died in Fairfield, OH",story:"His services were held at Arlington Memorial Gardens Chapel.",sources:[csr,anc]},
 alma:{sources:[anc]},
 "c-anderson":{sources:[fgc]},
@@ -162,5 +162,6 @@ more("mina",{notes:"The 1930 census says her father was born in Norway and her m
 moves["selma-l"]="The censuses say she came from Germany in 1885. No ship record or home town has been found yet.";
 moves.otto="Otto was born in Illinois in 1885 to parents born in Norway. Their names and arrival date have not been found.";
 moves.mina="Mina was born in Wisconsin to a Norwegian-born father. His name and arrival date have not been found.";
+more("c-anderson",{notes:"His 1900 census household says his father was born in Tennessee and his mother in Kentucky."},[an("1900 census, Charles Rutledge household",7602,5087255)]);
 FAMILY.forEach(p=>Object.assign(p,{story:"",sources:[]},add[p.id]||{},{migration:moves[p.id]||""}));
 })();
