@@ -51,6 +51,11 @@ dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:3
 .cal .top{display:flex;gap:4px;margin-bottom:6px}.cal .top>*{width:50%;margin:0}
 .cal .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
 .cal .grid button{padding:4px 0;border-radius:6px;font-size:12px}
+#axis{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.band{position:absolute;left:0;right:0;background:color-mix(in srgb,var(--f) 6%,transparent)}
+.tick{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
+.tick span{position:absolute;left:8px;top:-9px;padding:0 7px;border-radius:8px;background:var(--panel);font-size:11px;font-weight:600;color:var(--muted)}
+.tick.today{border-color:var(--warn)}.tick.today span{color:var(--warn)}
 </style>
 </head>
 <body>
@@ -65,8 +70,9 @@ dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:3
   <button id="auth">Sign in to edit</button>
 </header>
 <main id="stage">
+  <div id="axis" aria-hidden="true"></div>
   <div id="world"></div>
-  <div id="hint">Drag to move, scroll or pinch to zoom, and select anyone to trace their line. ⚠ marks details to verify.</div>
+  <div id="hint">Drag to move, scroll or pinch to zoom, and select anyone to trace their line. Each card sits at its birth year. ⚠ marks details to verify.</div>
   <div id="zoom"><button id="zin" aria-label="Zoom in">＋</button><button id="zout" aria-label="Zoom out">－</button><button id="fit">Fit all</button><button id="old">Oldest</button></div>
   <div id="map" hidden></div>
   <aside id="panel" hidden></aside>
@@ -92,6 +98,6 @@ dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:3
 <script src="stories.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

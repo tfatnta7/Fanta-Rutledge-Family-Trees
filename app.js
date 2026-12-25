@@ -21,7 +21,13 @@ const spousesOf=id=>[...new Set([...linksOf(people.get(id)).map(l=>l[0]),...[...
 const statusOf=(a,b)=>(linksOf(people.get(a)).find(l=>l[0]===b)||linksOf(people.get(b)).find(l=>l[0]===a)||[])[1]||"";
 const siblingsOf=id=>[...new Set(parentsOf(id).flatMap(childrenOf))].filter(x=>x!==id);
 function walk(id,next){const seen=new Set(),q=[id];while(q.length){for(const n of next(q.pop()))if(!seen.has(n)&&n!==id){seen.add(n);q.push(n)}}return seen}
-const years=p=>p.born||p.died?`${p.born||"?"} – ${p.died||(parseInt(String(p.born).slice(-4))>1930?"":"?")}`:"";
+// One format everywhere: "1905 – 1990", "b. 1996" for the living, "?" for an unknown year.
+const yearOf=d=>+(String(d||"").match(/\d{4}/)||[])[0]||null;
+const hasDied=p=>!!p.died||(yearOf(p.born)||9999)<1920;
+const oneDate=d=>String(d||"").replace(/^Sept /,"Sep ").replace(/^Deceased$/i,"");
+const yr=d=>{const y=yearOf(d);return y?(/^c\./.test(d)?"c. ":"")+y:"?"};
+const years=p=>hasDied(p)?`${yr(p.born)} – ${yr(p.died)}`:p.born?`b. ${yr(p.born)}`:"";
+const lifeLine=p=>[oneDate(p.born)&&`Born ${oneDate(p.born)}`,oneDate(p.died)&&`Died ${oneDate(p.died)}`].filter(Boolean).join(" · ")||"Dates unknown";
 const short=d=>String(d||"").replace(/^[A-Z][a-z]{2} \d{1,2}, /,"");
 const initials=n=>n.replace(/^Dr\. /,"").split(/\s+/).map(w=>w[0]).filter(c=>/\p{L}/u.test(c)).slice(0,2).join("");
 const avatar=p=>safeImg(p.photo)?`<img class="av" src="${esc(p.photo)}" alt="">`:`<span class="av">${esc(initials(p.name))}</span>`;
@@ -52,23 +58,73 @@ function layout(){
   dagre.layout(g);
   return {g,units,edges,unitOf};
 }
+// Unknown birth years are estimated from relatives, only to decide where a card sits.
+function estimateYears(){
+  const est=new Map([...people.values()].map(p=>[p.id,yearOf(p.born)]));
+  for(let pass=0;pass<12;pass++)for(const p of people.values()){
+    if(est.get(p.id))continue;
+    const of=ids=>ids.map(i=>est.get(i)).filter(Boolean);
+    const sp=of(spousesOf(p.id)),par=of(parentsOf(p.id)),kids=of(childrenOf(p.id)),sib=of(siblingsOf(p.id));
+    const y=sp.length?sp[0]:par.length?Math.max(...par)+28:kids.length?Math.min(...kids)-28:sib.length?sib[0]:null;
+    if(y)est.set(p.id,Math.min(y,new Date().getFullYear()));
+  }
+  return est;
+}
+// Builds a year-to-pixel scale that stretches wherever cards need room, so every card stays on its true year.
+let scale=[];
+function timeline(g,units){
+  const est=estimateYears(),now=new Date().getFullYear();
+  const cards=units.map(u=>{const known=u.members.map(m=>est.get(m)).filter(Boolean),n=g.node(u.id);return {u,n,year:known.length?Math.min(...known):now}}).sort((a,b)=>a.year-b.year||a.n.x-b.n.x);
+  const first=Math.floor(Math.min(now,...cards.map(c=>c.year))/10)*10,PX=5,placed=[];
+  scale=[[first,0]];
+  for(const c of cards){
+    const [ly,lp]=scale[scale.length-1];
+    const clear=Math.max(0,...placed.filter(o=>Math.abs(o.n.x-c.n.x)<250).map(o=>o.top+o.n.height+30));
+    if(c.year>ly)scale.push([c.year,Math.max(lp+(c.year-ly)*PX,clear)]);
+    c.top=Math.max(yAt(c.year),clear);c.n.y=c.top+c.n.height/2;placed.push(c);
+  }
+  const [ly,lp]=scale[scale.length-1];if(now>ly)scale.push([now,lp+(now-ly)*PX]);
+  return Math.max(...cards.map(c=>c.top+c.n.height),yAt(now))+60;
+}
+function yAt(year){
+  let i=1;while(i<scale.length-1&&scale[i][0]<year)i++;
+  const [a,b]=[scale[i-1],scale[i]||scale[i-1]];
+  return b[0]===a[0]?a[1]:a[1]+(b[1]-a[1])*(year-a[0])/(b[0]-a[0]);
+}
+function drawAxis(){
+  const axis=$("#axis");if(!scale.length)return;
+  const first=scale[0][0],now=new Date().getFullYear(),at=y=>view.y+yAt(y)*view.k,h=stage.clientHeight;
+  let html="",last=-99;
+  for(let c=Math.floor(first/100)*100;c<=now;c+=100){
+    const top=at(Math.max(c,first)),bottom=at(Math.min(c+100,now));
+    if(bottom>0&&top<h&&(c/100)%2===0)html+=`<div class="band" style="top:${top}px;height:${bottom-top}px"></div>`;
+  }
+  for(let y=first;y<now;y+=10){
+    const t=at(y);
+    if(t-last<34||at(now)-t<22)continue;
+    last=t;if(t>-20&&t<h+20)html+=`<div class="tick" style="top:${t}px"><span>${y}</span></div>`;
+  }
+  axis.innerHTML=html+`<div class="tick today" style="top:${at(now)}px"><span>Today · ${now}</span></div>`;
+}
 function render(){
   const {g,units,edges,unitOf}=layout();
-  size={w:g.graph().width,h:g.graph().height}; pos={};
+  const height=timeline(g,units);
+  size={w:g.graph().width,h:height}; pos={};
   const paths=edges.map(e=>{
     const a=g.node(e.from),b=g.node(e.to),to=units.find(u=>u.id===e.to);
-    const x2=b.x, y1=a.y+a.height/2, y2=b.y-b.height/2, my=y2-40;
-    return `<path class="edge ${e.un?"un":""}" data-child="${esc(e.child)}" data-par="${esc(e.parents.join(" "))}" d="M${a.x} ${y1} C${a.x} ${my} ${x2} ${my-20} ${x2} ${y2}"/>`;
+    const x2=b.x, y1=a.y+a.height/2, y2=b.y-b.height/2, my=Math.max(y1,y2-60);
+    return `<path class="edge ${e.un?"un":""}" data-child="${esc(e.child)}" data-par="${esc(e.parents.join(" "))}" d="M${a.x} ${y1} V${my} C${a.x} ${my+40} ${x2} ${y2-40} ${x2} ${y2}"/>`;
   }).join("");
   const cards=units.map(u=>{
     const n=g.node(u.id), left=n.x-n.width/2, top=n.y-n.height/2;
     return `<div class="unit" style="left:${left}px;top:${top}px">`+u.members.map((id,i)=>{
       const p=people.get(id); pos[id]={x:n.x,y:top+29+58*i};
       const st=u.members.map(o=>o!==id&&spousesOf(id).includes(o)?statusOf(id,o):"").find(Boolean)||"";
-      return `<button class="p" data-l="${esc(p.line)}" data-id="${esc(id)}">${avatar(p)}<span><span class="n">${esc(p.name)}</span><br><span class="d">${esc(years({born:short(p.born),died:short(p.died)}))}</span>${i&&st?` <span class="tag">${esc(st)}</span>`:""}</span>${p.flag?'<span class="fl" title="Needs verification">⚠</span>':""}</button>`;
+      return `<button class="p" data-l="${esc(p.line)}" data-id="${esc(id)}">${avatar(p)}<span><span class="n">${esc(p.name)}</span><br><span class="d">${esc(years(p))}</span>${i&&st?` <span class="tag">${esc(st)}</span>`:""}</span>${p.flag?'<span class="fl" title="Needs verification">⚠</span>':""}</button>`;
     }).join("")+"</div>";
   }).join("");
   world.innerHTML=`<svg width="${size.w}" height="${size.h}">${paths}</svg>${cards}`;
+  drawAxis();
   $("#names").innerHTML=[...people.values()].map(p=>`<option value="${esc(label(p))}">`).join("");
   paint();
 }
@@ -94,7 +150,7 @@ function show(id){
   const fact=(t,v)=>v?`<h3>${t}</h3><div>${esc(v)}</div>`:"";
   panel.innerHTML=`<button data-close style="float:right" aria-label="Close">✕</button>
    ${safeImg(p.photo)?`<img class="big" src="${esc(p.photo)}" alt="${esc(p.name)}">`:""}
-   <h2>${esc(p.name)}</h2><div class="d">${esc(years(p))}</div>
+   <h2>${esc(p.name)}</h2><div class="d">${esc(lifeLine(p))}</div>
    ${p.flag?`<div class="note">⚠ ${esc(p.flag)}</div>`:""}
    ${fact("Place",p.place)}${fact("Married",p.married)}${fact("Occupation / service",p.job)}${fact("Story",p.story)}${fact("Notes",p.notes)}
    ${(p.sources||[]).length?`<h3>Sources</h3>${p.sources.filter(s=>/^https:\/\//.test(s.u)).map(s=>`<div><a style="color:var(--f)" href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">${esc(s.t)}</a></div>`).join("")}`:""}
@@ -128,11 +184,11 @@ function choose(id){
   if(relateFrom)endRelate();
   show(id);
 }
-function endRelate(){relateFrom=null;$("#relate").classList.remove("on");$("#hint").textContent="Drag to move, scroll or pinch to zoom, and select anyone to trace their line. ⚠ marks details to verify.";paint()}
+function endRelate(){relateFrom=null;$("#relate").classList.remove("on");$("#hint").textContent="Drag to move, scroll or pinch to zoom, and select anyone to trace their line. Each card sits at its birth year. ⚠ marks details to verify.";paint()}
 
 // Pan and zoom
-function apply(){world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;stage.style.backgroundPosition=`${view.x}px ${view.y}px`}
-function zoom(f,cx=stage.clientWidth/2,cy=stage.clientHeight/2){const k=Math.min(2,Math.max(.08,view.k*f)),r=k/view.k;view={k,x:cx-(cx-view.x)*r,y:cy-(cy-view.y)*r};apply()}
+function apply(){drawAxis();world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;stage.style.backgroundPosition=`${view.x}px ${view.y}px`}
+function zoom(f,cx=stage.clientWidth/2,cy=stage.clientHeight/2){const k=Math.min(2,Math.max(.05,view.k*f)),r=k/view.k;view={k,x:cx-(cx-view.x)*r,y:cy-(cy-view.y)*r};apply()}
 function center(id,k=1){const p=pos[id];if(!p)return;view={k,x:stage.clientWidth/2-p.x*k,y:stage.clientHeight/2-p.y*k};apply()}
 function fit(ids){
   const pts=(ids||[]).map(i=>pos[i]).filter(Boolean);
@@ -282,7 +338,7 @@ function drawMap(){
 function view_(v){
   const m=v==="map";
   if(m&&!window.L){$("#hint").textContent="The map couldn't load. Check your connection and reload.";$("#hint").hidden=false;return}
-  $("#map").hidden=!m;world.hidden=m;$("#zoom").hidden=m;$("#hint").hidden=m;$("#vmap").classList.toggle("on",m);$("#vtree").classList.toggle("on",!m);
+  $("#map").hidden=!m;world.hidden=m;$("#axis").hidden=m;$("#zoom").hidden=m;$("#hint").hidden=m;$("#vmap").classList.toggle("on",m);$("#vtree").classList.toggle("on",!m);
   if(m){selected=null;panel.hidden=true;paint();drawMap();setTimeout(()=>map.invalidateSize(),0)}
 }
 $("#vmap").onclick=()=>view_("map");$("#vtree").onclick=()=>view_("tree");
@@ -308,5 +364,6 @@ async function connect(){
 }
 build();render();
 if(innerWidth<700)center("tanner",.7);else fit();
+addEventListener("resize",drawAxis);
 connect().catch(()=>$("#hint").textContent="Editing service couldn't be reached. The tree is still viewable.");
 })();
