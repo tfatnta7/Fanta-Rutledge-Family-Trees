@@ -50,7 +50,7 @@ frank2:{story:"Son of Joseph and Antonie Kovarik.",notes:"Confidence: high, abou
 irwin:{story:"He married Vera Wuebker of Bay Village in 1936.",sources:[bay,wt]},
 vera:{job:"Worked in the Bay High School guidance counselor's office",story:"Vera Anna Wuebker was in the first senior class to graduate in Bay Village, in 1927. Her father, Ernest Wuebker, was West Dover's first rural postman. She married Herb (Irwin) Fanta in 1936.",sources:[bay]},
 ronald:{place:"Westlake, OH",story:"His 2015 obituary names him as the son of Irwin and Vera and the brother of Dr. Wayne Fanta. He was 72.",sources:[ron],flag:""},
-wayne:{born:"Jan 13, 1939",died:"Dec 28, 2017",job:"Inventor on Procter & Gamble patents",story:"Wayne I. Fanta of Colerain Township, near Cincinnati, is named as inventor on Procter & Gamble patents for insecticide compounds from the 1970s, one of them shared with Joel I. Shulman. The match to this Wayne rests on his name and the Cincinnati area. His obituary remembers him as a father of three and a grandfather of 15.",sources:[pat,pat2,way,ron,wt],flag:"Your chart says born 1933. His obituary and WikiTree both say January 13, 1939, which also fits his parents' 1936 marriage."},
+wayne:{born:"Jan 13, 1939",died:"Dec 28, 2017",job:"Inventor on Procter & Gamble patents",story:"Wayne I. Fanta of Colerain Township, near Cincinnati, is named as inventor on Procter & Gamble patents for insecticide compounds from the 1970s, one of them shared with Joel I. Shulman. The match to this Wayne rests on his name and the Cincinnati area. His obituary remembers him as a father of three and a grandfather of 15.",sources:[pat,pat2,way,ron,wt],flag:""},
 "charles-sr":{born:"May 17, 1923",died:"Jan 27, 2009",place:"Died in Fairfield, OH",story:"His services were held at Arlington Memorial Gardens Chapel.",sources:[csr,anc]},
 alma:{sources:[anc]},
 "c-anderson":{sources:[fgc]},
@@ -144,5 +144,12 @@ more("stone-fouts",{notes:"The death index gives only her maiden name, Stone. Co
 const jm=(add["anna-j"].sources||[]);
 more("anton-j",{notes:"Named as Anna's father on her 1904 marriage record. Confidence: about 98%."},jm);
 more("lillian-j",{notes:"Named as Anna's mother on her 1904 marriage record. Confidence: about 98%."},jm);
+// Billie Jo Taylor's family, added Dec 25, 2026. Her father's name came from the family.
+const t30=an("1930 census, Eslie Taylor household",6224,60809099), t40=an("1940 census, Mattie Taylor household",2442,159273826), tb=an("Texas birth index, Eslie Jeanne Taylor",8781,2408964);
+more("billie",{notes:"Confidence that Eslie and Mattie Taylor are her parents: about 95% (family knowledge of her father's name, and the 1930 and 1940 censuses)."},[t30,t40]);
+more("eslie-t",{job:"Motor mechanic for the state highway (1930)",story:"Born in Texas around 1900. In 1930 he was living on Ross Street in Taylor County with Mattie and their daughters.",notes:"Billie Jo's father. The 1930 census says both of his parents were born in Arkansas."},[t30]);
+more("mattie-t",{story:"In 1940 she was heading the household in Abilene, with daughters including Billie Joe.",notes:"Her maiden name, Pearce, comes from daughter Eslie Jeanne's birth record."},[t30,t40,tb]);
+for(const id of ["naomi-t","joyce-t","marye-t","zina-t"])more(id,{notes:"Listed as a daughter of Eslie and Mattie in the 1930 census."},[t30]);
+more("eslie-jeanne",{notes:"Her birth record names Eslie Taylor and Mattie Elizabeth Pearce."},[t30,tb]);
 FAMILY.forEach(p=>Object.assign(p,{story:"",sources:[]},add[p.id]||{},{migration:moves[p.id]||""}));
 })();

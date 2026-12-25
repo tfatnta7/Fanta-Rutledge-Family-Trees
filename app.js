@@ -125,7 +125,34 @@ function drawAxis(){
   }
   axis.innerHTML=html+`<div class="tick today" style="top:${at(now)}px"><span>Today · ${now}</span></div>`;
 }
+// Each family page holds that family, their partners and everyone descended from them.
+const PAGES={F:"fanta",R:"rutledge",BW:"baldwin",S:"swanson"};
+const fromHash=()=>Object.keys(PAGES).find(k=>"#"+PAGES[k]===location.hash)||"";
+function pageSet(line){
+  const core=[...people.values()].filter(p=>p.line===line).map(p=>p.id),set=new Set(core);
+  for(const i of core){spousesOf(i).forEach(s=>set.add(s));for(const c of walk(i,childrenOf)){set.add(c);spousesOf(c).forEach(s=>set.add(s))}}
+  return set;
+}
 function render(){
+  const all=people;
+  if(lineFilter){const set=pageSet(lineFilter);people=new Map([...all].filter(([id])=>set.has(id)))}
+  try{draw()}finally{people=all}
+  $("#names").innerHTML=[...people.values()].map(p=>`<option value="${esc(label(p))}">`).join("");
+}
+function setPage(line){
+  lineFilter=line;
+  document.querySelectorAll("header [data-line]").forEach(x=>x.classList.toggle("on",x.dataset.line===line));
+  const hash=line?"#"+PAGES[line]:"";
+  if(location.hash!==hash)history.pushState(null,"",hash||location.pathname+location.search);
+  const name=line&&PAGES[line][0].toUpperCase()+PAGES[line].slice(1);
+  $("#hint").textContent=line?`The ${name} family: relatives, their partners and their descendants. Tap Overview for everyone.`:HINT;
+  render();
+}
+function openPage(line){closeDock();selected=null;spot=null;panel.hidden=true;migrants=false;$("#moves").classList.remove("on");view_("tree");setPage(line);fit()}
+// Someone who isn't on this family page is shown on the overview.
+function reveal(ids){if(lineFilter&&(ids||[]).some(i=>people.has(i)&&!pos[i]))setPage("")}
+addEventListener("popstate",()=>{if(fromHash()!==lineFilter)openPage(fromHash())});
+function draw(){
   const {g,units,edges,unitOf}=layout();
   const height=timeline(g,units,edges);
   size={w:g.graph().width,h:height}; pos={};
@@ -145,7 +172,6 @@ function render(){
   }).join("");
   world.innerHTML=`<svg width="${size.w}" height="${size.h}">${paths}</svg>${cards}`;
   drawAxis();
-  $("#names").innerHTML=[...people.values()].map(p=>`<option value="${esc(label(p))}">`).join("");
   paint();
 }
 const label=p=>p.born?`${p.name} (b. ${p.born})`:p.name;
@@ -156,7 +182,7 @@ function paint(){
     focus=new Set([selected,...spousesOf(selected),...walk(selected,parentsOf),...walk(selected,childrenOf)]);
   }
   if(spot)focus=new Set(spot);
-  const ok=id=>{const p=people.get(id);return p&&(!migrants||p.arrived)&&(!focus||focus.has(id))&&(!lineFilter||p.line===lineFilter||p.line==="B")};
+  const ok=id=>{const p=people.get(id);return p&&(!migrants||p.arrived)&&(!focus||focus.has(id))};
   world.querySelectorAll(".p").forEach(el=>{el.classList.toggle("dim",!ok(el.dataset.id));el.classList.toggle("sel",el.dataset.id===selected)});
   world.querySelectorAll(".edge").forEach(el=>{
     const c=el.dataset.child, ps=el.dataset.par.split(" "), on=ok(c)&&ps.some(ok);
@@ -239,8 +265,8 @@ $("#shotdel").onclick=async()=>{
   try{await fb.removePhoto(s.id);$("#viewer").close()}catch(err){alert("Not deleted: "+err.message)}
 };
 // Used only to word relationships (grandmother rather than grandparent). Anyone not listed gets the neutral word.
-const MEN=new Set("walter-s clarence-s carl-s sebre sd-baldwin otto bruce harvey-sandvik roy-sandvik robert-sandvik frantisek-sr matej frank-sr spirek frank1 joseph frank-1863 charley chester frank2 irwin david wayne ronald john-r c-anderson wm-lowe john-f wm-arthur ancil charles-sr charles-jr kip dan keith brad chad tanner austin-r austin-rut matthew anton-j simon-fouts albert-hall claude wm-black raymond millard thomas-1872 roland alvin jack charles-asher benjamin-asher james-asher".split(" "));
-const WOMEN=new Set("gertrude-s alice-s edna-s lillian-s rosylen-s merle ethel lois-baldwin sara-l jessie-baldwin louise-baldwin florence-baldwin mina katerina-k marie-t anna-sima marie-1812 katerina anna-s antonie-s catharine christina antonie mary-1877 anna-j mary mary-h barbara-p vera esther gail sarah-a millie sarah-r alma emma sherry amie kaaren kelly kylee taylor annabelle corinne charlene margaret billie connie lessie carolyn pearl clara lillian mary-black ruby bertha lois lugenia sarah-asher elizabeth-asher lillian-j stone-fouts".split(" "));
+const MEN=new Set("eslie-t walter-s clarence-s carl-s sebre sd-baldwin otto bruce harvey-sandvik roy-sandvik robert-sandvik frantisek-sr matej frank-sr spirek frank1 joseph frank-1863 charley chester frank2 irwin david wayne ronald john-r c-anderson wm-lowe john-f wm-arthur ancil charles-sr charles-jr kip dan keith brad chad tanner austin-r austin-rut matthew anton-j simon-fouts albert-hall claude wm-black raymond millard thomas-1872 roland alvin jack charles-asher benjamin-asher james-asher".split(" "));
+const WOMEN=new Set("mattie-t naomi-t joyce-t marye-t zina-t eslie-jeanne gertrude-s alice-s edna-s lillian-s rosylen-s merle ethel lois-baldwin sara-l jessie-baldwin louise-baldwin florence-baldwin mina katerina-k marie-t anna-sima marie-1812 katerina anna-s antonie-s catharine christina antonie mary-1877 anna-j mary mary-h barbara-p vera esther gail sarah-a millie sarah-r alma emma sherry amie kaaren kelly kylee taylor annabelle corinne charlene margaret billie connie lessie carolyn pearl clara lillian mary-black ruby bertha lois lugenia sarah-asher elizabeth-asher lillian-j stone-fouts".split(" "));
 const word=(id,m,f,n)=>MEN.has(id)?m:WOMEN.has(id)?f:n;
 const ordinal=n=>n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
 const great=n=>n<=0?"":n===1?"great-":ordinal(n)+" great-";
@@ -375,8 +401,9 @@ const HINT=$("#hint").textContent;
 // Pan and zoom
 function apply(){drawAxis();world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;stage.style.backgroundPosition=`${view.x}px ${view.y}px`}
 function zoom(f,cx=stage.clientWidth/2,cy=stage.clientHeight/2){const k=Math.min(2,Math.max(.05,view.k*f)),r=k/view.k;view={k,x:cx-(cx-view.x)*r,y:cy-(cy-view.y)*r};apply()}
-function center(id,k=1){const p=pos[id];if(!p)return;view={k,x:stage.clientWidth/2-p.x*k,y:stage.clientHeight/2-p.y*k};apply()}
+function center(id,k=1){reveal([id]);const p=pos[id];if(!p)return;view={k,x:stage.clientWidth/2-p.x*k,y:stage.clientHeight/2-p.y*k};apply()}
 function fit(ids,reserve=56){
+  reveal(ids);
   const pts=(ids||[]).map(i=>pos[i]).filter(Boolean);
   const x0=pts.length?Math.min(...pts.map(p=>p.x))-150:0,x1=pts.length?Math.max(...pts.map(p=>p.x))+150:size.w;
   const y0=pts.length?Math.min(...pts.map(p=>p.y))-90:0,y1=pts.length?Math.max(...pts.map(p=>p.y))+90:size.h;
@@ -403,7 +430,7 @@ panel.addEventListener("click",e=>{
   else if(e.target.closest("[data-edit]"))edit(selected);
 });
 $("#zin").onclick=()=>zoom(1.3);$("#zout").onclick=()=>zoom(1/1.3);$("#fit").onclick=()=>fit();
-$("#old").onclick=()=>center("frantisek-sr",.9);
+$("#old").onclick=()=>center(Object.keys(pos).sort((a,b)=>pos[a].y-pos[b].y)[0],.9);
 $("#search").addEventListener("change",e=>{
   const q=e.target.value.trim().toLowerCase();if(!q)return;
   const list=[...people.values()];
@@ -411,7 +438,7 @@ $("#search").addEventListener("change",e=>{
   if(p){view_("tree");choose(p.id);center(p.id);e.target.value=""}
 });
 document.querySelectorAll("header [data-line]").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll("header [data-line]").forEach(x=>x.classList.toggle("on",x===b));lineFilter=b.dataset.line;paint();drawAxis();
+  openPage(b.dataset.line);
 });
 $("#moves").onclick=()=>{
   closeDock();
@@ -425,7 +452,7 @@ $("#relate").onclick=()=>{
   meId=people.has(meId)?meId:people.has(stored("me"))?stored("me"):"";themId=picked&&picked!==meId?picked:"";
   paint();relateCard();
 };
-$("#tour").onclick=()=>{if(dockMode==="tour"){closeDock();return}openDock("tour");step=0;tourCard()};
+$("#tour").onclick=()=>{if(dockMode==="tour"){closeDock();return}openPage("");openDock("tour");step=0;tourCard()};
 $("#ask").onclick=questions;
 $("#backup").onclick=()=>{
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify([...people.values()],null,2)],{type:"application/json"}));
@@ -505,7 +532,7 @@ form.addEventListener("input",e=>{const cal=e.target.closest(".cal");if(cal)draw
 form.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest(".cal"))e.preventDefault()});
 
 // Map
-const GAZ=[["ponědraž",49.1161,14.7019],["kolence",49.10,14.77],["tuchoměřice",50.133,14.283],["beroun",49.964,14.072],["unhošť",50.085,14.130],["rokycany",49.743,13.595],["trubín",49.945,13.995],["bay village",41.485,-81.922],["westlake",41.455,-81.918],["cleveland",41.499,-81.694],["cincinnati",39.103,-84.512],["fairfield",39.346,-84.561],["butler co",39.40,-84.561],["garrard co",37.64,-84.54],["czechoslovakia",49.8,15.5],["sweden",59.3,18.07]];
+const GAZ=[["abilene",32.4487,-99.7331],["ponědraž",49.1161,14.7019],["kolence",49.10,14.77],["tuchoměřice",50.133,14.283],["beroun",49.964,14.072],["unhošť",50.085,14.130],["rokycany",49.743,13.595],["trubín",49.945,13.995],["bay village",41.485,-81.922],["westlake",41.455,-81.918],["cleveland",41.499,-81.694],["cincinnati",39.103,-84.512],["fairfield",39.346,-84.561],["butler co",39.40,-84.561],["garrard co",37.64,-84.54],["czechoslovakia",49.8,15.5],["sweden",59.3,18.07]];
 const known=t=>{const q=String(t||"").toLowerCase(),g=GAZ.find(g=>q.includes(g[0]));return g?[g[1],g[2]]:null};
 async function locate(place){
   if(known(place))return known(place);
@@ -560,8 +587,8 @@ async function connect(){
   });
   btn.onclick=()=>auth.currentUser?Au.signOut(auth):Au.signInWithPopup(auth,new Au.GoogleAuthProvider()).catch(e=>$("#hint").textContent="Sign-in failed: "+e.message);
 }
-build();render();
-if(innerWidth<700)center("tanner",.7);else fit();
+build();
+if(fromHash())openPage(fromHash());else{render();if(innerWidth<700)center("tanner",.7);else fit()}
 addEventListener("resize",drawAxis);
 connect().catch(()=>$("#hint").textContent="Editing service couldn't be reached. The tree is still viewable.");
 })();

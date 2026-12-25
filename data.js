@@ -100,7 +100,7 @@ const rows = [
 ["charlene", "Charlene (Rutledge) Burke", "R", "", "",{parents:["charles-sr", "emma"]}],
 ["margaret", "Margaret Rutledge", "R", "", "Deceased",{parents:["charles-sr", "emma"]}],
 ["roland","Roland Walter Swanson","S","Aug 9, 1922","Feb 16, 1976",{place:"Born in Chicago, IL, died in Columbus, OH",parents:["walter-s","gertrude-s"]}],
-["billie","Billie Jo (Taylor) Swanson","S","","",{place:"Born in Texas",married:"1945, Bexar County, TX",spouse:"roland"}],
+["billie","Billie Jo (Taylor) Swanson","S","c. 1927","Deceased",{place:"Born in Texas",married:"1945, Bexar County, TX",spouse:"roland",parents:["eslie-t","mattie-t"]}],
 ["jan", "Jan (Swanson)", "S", "", "",{parents:["roland", "billie"]}],
 ["kris", "Kris (Swanson)", "S", "", "",{parents:["roland", "billie"]}],
 ["alvin", "Alvin Rutledge", "R", "Jul 14, 1926", "Jan 10, 1981",{parents:["wm-arthur", "alma"]}],
@@ -132,6 +132,13 @@ const rows = [
 ["lillian-j","Lillian (Burda) Jedlicka","F","","Deceased",{spouse:"anton-j"}],
 ["simon-fouts","Simon Fouts","R","","Deceased",{}],
 ["stone-fouts","Mrs. Fouts (born Stone)","R","","Deceased",{spouse:"simon-fouts"}],
+["eslie-t","Eslie Taylor","S","c. 1900","Deceased",{place:"Born in Texas; lived in Abilene, TX"}],
+["mattie-t","Mattie Elizabeth (Pearce) Taylor","S","c. 1898","Deceased",{place:"Lived in Abilene, TX",spouse:"eslie-t"}],
+["naomi-t","Naomi J. Taylor","S","c. 1919","",{parents:["eslie-t","mattie-t"]}],
+["joyce-t","Joyce R. Taylor","S","c. 1921","",{parents:["eslie-t","mattie-t"]}],
+["marye-t","Mary E. Taylor","S","c. 1923","",{parents:["eslie-t","mattie-t"]}],
+["zina-t","Zina C. Taylor","S","c. 1925","",{parents:["eslie-t","mattie-t"]}],
+["eslie-jeanne","Eslie Jeanne Taylor","S","c. 1929","",{parents:["eslie-t","mattie-t"]}],
 ];
 window.FAMILY = rows.map(([id,name,line,born,died,x])=>({id,name,line,born,died,place:"",married:"",job:"",notes:"",photo:"",flag:"",spouse:"",parents:[],unverified:false,...x}));
 })();
