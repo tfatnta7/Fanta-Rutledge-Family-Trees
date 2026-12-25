@@ -47,12 +47,12 @@ catharine:{story:"Listed at 17 in her parents' household in the 1870 census.",no
 christina:{story:"Listed at 12 in her parents' household in the 1870 census.",notes:"Confidence: high, about 90%. The 1870 census does not state relationships, so this rests on the household.",sources:[c70]},
 "frank-1863":{story:"Born in Bohemia and in Cleveland by 1870. The 1880 census lists him with his widowed mother.",notes:"Confidence: very high, about 97%. His 1900 census gives an arrival year of 1872, which cannot be right because he was counted in Cleveland in 1870.",sources:[c70,dc("1900 census, Frank Fanta","MMZH-TZS"),fg]},
 frank2:{story:"Son of Joseph and Antonie Kovarik.",notes:"Confidence: high, about 95%. Your chart says born about 1866; the 1900 and 1910 censuses show about 1886.",sources:[c00,c10]},
-irwin:{story:"He married Vera Wuebker of Bay Village in 1936.",sources:[bay,wt],flag:"Your chart says he died Aug 31, 1990. WikiTree says Sep 2, 1990. Please check."},
+irwin:{story:"He married Vera Wuebker of Bay Village in 1936.",sources:[bay,wt]},
 vera:{job:"Worked in the Bay High School guidance counselor's office",story:"Vera Anna Wuebker was in the first senior class to graduate in Bay Village, in 1927. Her father, Ernest Wuebker, was West Dover's first rural postman. She married Herb (Irwin) Fanta in 1936.",sources:[bay]},
 ronald:{place:"Westlake, OH",story:"His 2015 obituary names him as the son of Irwin and Vera and the brother of Dr. Wayne Fanta. He was 72.",sources:[ron],flag:""},
 wayne:{born:"Jan 13, 1939",died:"Dec 28, 2017",job:"Inventor on Procter & Gamble patents",story:"Wayne I. Fanta of Colerain Township, near Cincinnati, is named as inventor on Procter & Gamble patents for insecticide compounds from the 1970s, one of them shared with Joel I. Shulman. The match to this Wayne rests on his name and the Cincinnati area. His obituary remembers him as a father of three and a grandfather of 15.",sources:[pat,pat2,way,ron,wt],flag:"Your chart says born 1933. His obituary and WikiTree both say January 13, 1939, which also fits his parents' 1936 marriage."},
 "charles-sr":{born:"May 17, 1923",died:"Jan 27, 2009",place:"Died in Fairfield, OH",story:"His services were held at Arlington Memorial Gardens Chapel.",sources:[csr,anc]},
-alma:{sources:[anc],flag:"A record index spells her name Alma Alberta Black. Your chart says Alma Roberta Black. Please check."},
+alma:{sources:[anc]},
 "c-anderson":{sources:[fgc]},
 "charles-jr":{born:"May 16, 1946",died:"Oct 24, 2016",place:"Born in Cincinnati, OH",story:"Chuck was a U.S. Army veteran and retired Cincinnati police officer. A friend wrote in his guest book that the two were hired as police cadets together in September 1964, and served together in the 311th Field Hospital and in Vietnam.",sources:[chuck]},
 "anna-j":{story:"Born in Cleveland to Anton Jedlicka and Lillian Burda. She married Charles Fanta on May 2, 1904.",notes:"Confidence: very high, about 98%, from the 1904 marriage record.",sources:[w04]},
@@ -130,5 +130,19 @@ Object.assign(add,{
 "alice-s":{story:"Born in Sweden in August 1858. She came to America in 1880, and by 1900 she was raising six children on Craft Street in Chicago.",notes:"Her husband's name has not been found. The censuses spell her name Elice and Alice.",sources:[w00,w10]}
 });
 moves["alice-s"]="The 1900 census says she came from Sweden in 1880. No ship record has been found yet.";
+// Cross-check against Ancestry, Dec 25, 2026.
+const lw=an("Lessie Black death index, West Virginia",2568,2165283), jg={t:"Find a Grave: John R. Rutledge",u:"https://www.findagrave.com/memorial/144267775/john-r.-rutledge"};
+const more=(id,v,src=[])=>{const o=add[id]||{};add[id]={...o,...v,notes:[o.notes,v.notes].filter(Boolean).join(" "),sources:[...(o.sources||[]),...src]}};
+more("alma",{notes:"Her Find a Grave memorial spells her middle name Roberta. Records give both 1903 (Social Security) and 1904 (Find a Grave) for her birth."});
+more("irwin",{notes:"The Ohio death record gives August 31, 1990."});
+more("wayne",{notes:"Ohio birth and death records give his birth as January 13, 1939."});
+more("ronald",{notes:"Confidence that Irwin and Vera are his parents: very high, about 99% (funeral home record and obituary index name both)."});
+more("john-r",{notes:"His Tennessee birthplace comes from a Find a Grave memorial written by users, so treat it as unproven."},[jg]);
+more("lessie",{notes:"Her parents' names come from the West Virginia death index, which lists C. D. Black as her spouse. Confidence: about 95%."},[lw]);
+more("simon-fouts",{notes:"Named as Lessie's father in the death index. Confidence: about 95%."},[lw]);
+more("stone-fouts",{notes:"The death index gives only her maiden name, Stone. Confidence: about 95%."},[lw]);
+const jm=(add["anna-j"].sources||[]);
+more("anton-j",{notes:"Named as Anna's father on her 1904 marriage record. Confidence: about 98%."},jm);
+more("lillian-j",{notes:"Named as Anna's mother on her 1904 marriage record. Confidence: about 98%."},jm);
 FAMILY.forEach(p=>Object.assign(p,{story:"",sources:[]},add[p.id]||{},{migration:moves[p.id]||""}));
 })();

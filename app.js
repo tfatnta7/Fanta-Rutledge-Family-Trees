@@ -239,8 +239,8 @@ $("#shotdel").onclick=async()=>{
   try{await fb.removePhoto(s.id);$("#viewer").close()}catch(err){alert("Not deleted: "+err.message)}
 };
 // Used only to word relationships (grandmother rather than grandparent). Anyone not listed gets the neutral word.
-const MEN=new Set("walter-s clarence-s carl-s sebre sd-baldwin otto bruce harvey-sandvik roy-sandvik robert-sandvik frantisek-sr matej frank-sr spirek frank1 joseph frank-1863 charley chester frank2 irwin david wayne ronald john-r c-anderson wm-lowe john-f wm-arthur ancil charles-sr charles-jr kip dan keith brad chad tanner austin-r austin-rut matthew albert-hall claude wm-black raymond millard thomas-1872 roland alvin jack charles-asher benjamin-asher james-asher".split(" "));
-const WOMEN=new Set("gertrude-s alice-s edna-s lillian-s rosylen-s merle ethel lois-baldwin sara-l jessie-baldwin louise-baldwin florence-baldwin mina katerina-k marie-t anna-sima marie-1812 katerina anna-s antonie-s catharine christina antonie mary-1877 anna-j mary mary-h barbara-p vera esther gail sarah-a millie sarah-r alma emma sherry amie kaaren kelly kylee taylor annabelle corinne charlene margaret billie connie lessie carolyn pearl clara lillian mary-black ruby bertha lois lugenia sarah-asher elizabeth-asher".split(" "));
+const MEN=new Set("walter-s clarence-s carl-s sebre sd-baldwin otto bruce harvey-sandvik roy-sandvik robert-sandvik frantisek-sr matej frank-sr spirek frank1 joseph frank-1863 charley chester frank2 irwin david wayne ronald john-r c-anderson wm-lowe john-f wm-arthur ancil charles-sr charles-jr kip dan keith brad chad tanner austin-r austin-rut matthew anton-j simon-fouts albert-hall claude wm-black raymond millard thomas-1872 roland alvin jack charles-asher benjamin-asher james-asher".split(" "));
+const WOMEN=new Set("gertrude-s alice-s edna-s lillian-s rosylen-s merle ethel lois-baldwin sara-l jessie-baldwin louise-baldwin florence-baldwin mina katerina-k marie-t anna-sima marie-1812 katerina anna-s antonie-s catharine christina antonie mary-1877 anna-j mary mary-h barbara-p vera esther gail sarah-a millie sarah-r alma emma sherry amie kaaren kelly kylee taylor annabelle corinne charlene margaret billie connie lessie carolyn pearl clara lillian mary-black ruby bertha lois lugenia sarah-asher elizabeth-asher lillian-j stone-fouts".split(" "));
 const word=(id,m,f,n)=>MEN.has(id)?m:WOMEN.has(id)?f:n;
 const ordinal=n=>n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
 const great=n=>n<=0?"":n===1?"great-":ordinal(n)+" great-";
@@ -344,10 +344,7 @@ dock.addEventListener("click",e=>{
 const QUESTIONS=[
   {ids:["john-r"],q:"Who were John R. Rutledge's parents?",x:"Finding them is the way to learn when the Rutledges came to America."},
   {ids:["frank1","anna-s"],q:"Which ship brought the Fantas to America?",x:"Censuses point to about 1865–66. No ship record has been found yet."},
-  {ids:["wayne"],q:"What year was Wayne born?",x:"The family chart says 1933. His obituary says January 13, 1939."},
   {ids:["alice-s"],q:"Where in Sweden did Alice Swanson come from, and who was her husband?",x:"She arrived in 1880. Old letters or a family Bible might say."},
-  {ids:["alma"],q:"Was it Alma Roberta or Alma Alberta?",x:"The family chart and a record index disagree."},
-  {ids:["irwin"],q:"Did Irwin die August 31 or September 2, 1990?",x:"Two sources give different days."},
   {ids:["austin-rut"],q:"Is Austin's last name Rutledge or Parker?",x:"He is listed under Jamie Parker."},
   {ids:["charley","irwin","emma","wm-arthur"],q:"Who has old photos?",x:"Pictures of Charley, Irwin, Emma or William Arthur would be a great find."}
 ];

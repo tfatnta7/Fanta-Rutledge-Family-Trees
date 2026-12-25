@@ -31,6 +31,8 @@ button.on{background:var(--f);border-color:var(--f);color:#fff}
 .n{font-weight:600;font-size:13px;line-height:1.2}.d{font-size:11px;color:var(--muted)}
 .fl{margin-left:auto;color:var(--warn)}
 [data-l=F]{--c:var(--f)}[data-l=R]{--c:var(--r)}[data-l=B]{--c:var(--b)}[data-l=BW]{--c:var(--bw)}[data-l=S]{--c:var(--s)}
+header [data-line]:not([data-line=""])::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--fam)}
+header [data-line=F]{--fam:var(--f)}header [data-line=R]{--fam:var(--r)}header [data-line=BW]{--fam:var(--bw)}header [data-line=S]{--fam:var(--s)}
 .dim{opacity:.14}.edge.hot{stroke:var(--warn);opacity:1;stroke-width:3}
 aside{position:absolute;top:12px;right:12px;bottom:12px;width:min(340px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;overflow:auto;box-shadow:0 16px 48px #0006;cursor:auto}
 aside[hidden],[hidden]{display:none!important}
@@ -114,10 +116,10 @@ dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:3
 <dialog id="viewer"><img id="shotimg" alt=""><p id="shottext" class="d"></p>
   <button id="shotprev">‹ Previous</button> <button id="shotnext">Next ›</button> <button id="shotdel">Delete</button> <button id="shotclose" class="on">Close</button></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dagre/0.8.5/dagre.min.js"></script>
-<script src="data.js?v=10"></script>
-<script src="stories.js?v=12"></script>
+<script src="data.js?v=11"></script>
+<script src="stories.js?v=13"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>
