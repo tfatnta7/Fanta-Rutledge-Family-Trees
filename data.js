@@ -14,6 +14,8 @@ const rows = [
 ["mary","Mary F. Beckett","F","1884","1943",{parents:["joseph","antonie"]}],
 ["chester","Chester Arthur Beckett","F","","",{spouse:"mary"}],
 ["frank2","Frank Fanta","F","c. 1866","",{place:"Born in Ohio",parents:["joseph","antonie"],flag:"Joseph would have been about 17 at this birth. Please check the relationship."}],
+["mary-h","Mary F. (Fanta) Hrabak","F","Sep 5, 1856","Nov 2, 1950",{parents:["frank1","anna-s"]}],
+["barbara-p","Barbara (Fanta) Peterka","F","1865","Oct 9, 1938",{parents:["frank1","anna-s"]}],
 ["irwin","Irwin 'Herb' Fanta","F","Mar 9, 1905","Aug 31, 1990",{place:"Bay Village, OH (buried Westlake)",married:"Aug 14, 1936, Cuyahoga Co., OH",parents:["charley","anna-j"]}],
 ["vera","Vera A. Wuebker","F","1909","1999",{spouse:"irwin"}],
 ["david","David Carlton Baldwin","F","","",{}],

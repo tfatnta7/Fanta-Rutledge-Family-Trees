@@ -14,14 +14,17 @@ const fg={t:"Find a Grave: Frank Fanta (1863–1953)",u:"https://www.findagrave.
 const csr={t:"Tribute Archive: Charles H. Rutledge, Sr.",u:"https://www.tributearchive.com/obituaries/12792056/charles-h.-rutledge,-sr."};
 const anc={t:"Ancestry record index: Charles Rutledge",u:"https://www.ancestry.com/genealogy/records/results?firstName=charles&lastName=rutledge&page=2"};
 const fgc={t:"Find a Grave: Charles Anderson Rutledge",u:"https://www.findagrave.com/memorial/167747603/charles-anderson-rutledge"};
+const dc=(t,id)=>({t:"FamilySearch: "+t,u:"https://www.familysearch.org/ark:/61903/1:1:"+id});
 const add={
+"mary-h":{place:"Born in Baroun (likely Beroun), Bohemia",story:"Her Ohio death record names Frank Fanta and Anna Spirek as her parents, which makes her Joseph's sister. It gives her birthplace as Baroun, Bohemia, and her death in Cleveland.",sources:[dc("Ohio death record","X6G7-ZFM")]},
+"barbara-p":{story:"Her Ohio death record names Frank Fanta and Anna Spirek as her parents, which makes her Joseph's sister.",sources:[dc("Ohio death record","XZ8R-8L5")]},
 vit:{story:"A WikiTree profile says Vít came from Ponědraž and married Alena, a widow in the village of Kolence, which made him stepfather to her son Vavřinec.",sources:[vav,wt],flag:"WikiTree shows Vít as the stepfather of Vavřinec (c. 1640–1700), who was Martin's father. That would make Vít Martin's step-grandfather, not his father."},
 martin:{story:"WikiTree records Martin as a son of Vavřinec Fanta, with a brother Jiří who went by Lískovec.",sources:[vav],flag:"WikiTree puts Vavřinec Fanta between Vít and Martin. Please check."},
 hlinsky:{born:"May 3, 1702",died:"Jan 2, 1759",place:"Born in Kolence, Bohemia",sources:[wt]},
 frank1:{story:"Background on his adopted city, not on Frank himself: Cleveland had three Czech families in 1850 and 696 by 1870. The first arrivals of the 1850s lived on Hill, Cross and Commercial streets, in today's Flats.",sources:[cz,fg]},
 "anna-s":{story:"A Find a Grave family listing gives her dates as 1825–1903, which agrees with the family chart.",sources:[fg]},
-joseph:{born:"Feb 24, 1849",died:"Feb 18, 1937",story:"A record index shows he was born in Austria, as Bohemia was then part of the Austrian Empire, and died in Cleveland.",sources:[jos,fg]},
-frank2:{sources:[fg],flag:"Please check. Find a Grave lists a Frank Fanta (Feb 19, 1863 – Mar 10, 1953, buried in Cleveland) as a son of Frank Fanta and Anna Spirek. If this is the same man, he was Joseph's brother and Charley's uncle, not Charley's brother."},
+joseph:{born:"Feb 24, 1849",died:"Feb 18, 1937",story:"His Ohio death record names Frank Fanta and Anna (spelled Spisek there) as his parents. It shows he was born in Bohemia and died in Lakewood, Ohio.",sources:[dc("Ohio death record","XZDG-BXD"),jos,fg]},
+frank2:{sources:[fg],flag:"Censuses list a son named Frank in Joseph's household, so this link may well be right. His birth year and birthplace are not confirmed. Joseph also had a brother Frank (1863–1953), who is a different man."},
 irwin:{story:"He married Vera Wuebker of Bay Village in 1936.",sources:[bay,wt],flag:"Your chart says he died Aug 31, 1990. WikiTree says Sep 2, 1990. Please check."},
 vera:{job:"Worked in the Bay High School guidance counselor's office",story:"Vera Anna Wuebker was in the first senior class to graduate in Bay Village, in 1927. Her father, Ernest Wuebker, was West Dover's first rural postman. She married Herb (Irwin) Fanta in 1936.",sources:[bay]},
 ronald:{place:"Westlake, OH",story:"His 2015 obituary names him as the son of Irwin and Vera and the brother of Dr. Wayne Fanta. He was 72.",sources:[ron],flag:""},
