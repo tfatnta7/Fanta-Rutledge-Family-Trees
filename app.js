@@ -294,8 +294,8 @@ $("#shotdel").onclick=async()=>{
   try{await fb.removePhoto(s.id);$("#viewer").close()}catch(err){alert("Not deleted: "+err.message)}
 };
 // Used only to word relationships (grandmother rather than grandparent). Anyone not listed gets the neutral word.
-const MEN=new Set("richard-l eslie-t walter-s clarence-s carl-s sebre sd-baldwin otto bruce harvey-sandvik roy-sandvik robert-sandvik frantisek-sr matej frank-sr spirek frank1 joseph frank-1863 charley chester frank2 irwin david wayne ronald john-r c-anderson wm-lowe john-f wm-arthur ancil charles-sr charles-jr kip dan keith brad chad tanner austin-r austin-rut matthew anton-j simon-fouts albert-hall claude wm-black raymond millard thomas-1872 roland alvin jack charles-asher benjamin-asher james-asher".split(" "));
-const WOMEN=new Set("selma-l mattie-t naomi-t joyce-t marye-t zina-t eslie-jeanne gertrude-s alice-s edna-s lillian-s rosylen-s merle ethel lois-baldwin sara-l jessie-baldwin louise-baldwin florence-baldwin mina katerina-k marie-t anna-sima marie-1812 katerina anna-s antonie-s catharine christina antonie mary-1877 anna-j mary mary-h barbara-p vera esther gail sarah-a millie sarah-r alma emma sherry amie kaaren kelly kylee taylor annabelle corinne charlene margaret billie connie lessie carolyn pearl clara lillian mary-black ruby bertha lois lugenia sarah-asher elizabeth-asher lillian-j stone-fouts".split(" "));
+const MEN=new Set("ludwig-l richard-l eslie-t walter-s clarence-s carl-s sebre sd-baldwin otto bruce harvey-sandvik roy-sandvik robert-sandvik frantisek-sr matej frank-sr spirek frank1 joseph frank-1863 charley chester frank2 irwin david wayne ronald john-r c-anderson wm-lowe john-f wm-arthur ancil charles-sr charles-jr kip dan keith brad chad tanner austin-r austin-rut matthew anton-j simon-fouts albert-hall claude wm-black raymond millard thomas-1872 roland alvin jack charles-asher benjamin-asher james-asher".split(" "));
+const WOMEN=new Set("anna-b selma-l mattie-t naomi-t joyce-t marye-t zina-t eslie-jeanne gertrude-s alice-s edna-s lillian-s rosylen-s merle ethel lois-baldwin sara-l jessie-baldwin louise-baldwin florence-baldwin mina katerina-k marie-t anna-sima marie-1812 katerina anna-s antonie-s catharine christina antonie mary-1877 anna-j mary mary-h barbara-p vera esther gail sarah-a millie sarah-r alma emma sherry amie kaaren kelly kylee taylor annabelle corinne charlene margaret billie connie lessie carolyn pearl clara lillian mary-black ruby bertha lois lugenia sarah-asher elizabeth-asher lillian-j stone-fouts".split(" "));
 const word=(id,m,f,n)=>MEN.has(id)?m:WOMEN.has(id)?f:n;
 const ordinal=n=>n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
 const great=n=>n<=0?"":n===1?"great-":ordinal(n)+" great-";
@@ -634,6 +634,7 @@ $("#imm").addEventListener("click",e=>{
 });
 function view_(v){
   const m=v==="map",doc=v in DOCS,tree=!m&&!doc;
+  document.querySelectorAll("header [data-line]").forEach(x=>x.classList.toggle("on",tree&&x.dataset.line===lineFilter));
   if(m&&!window.L){$("#hint").textContent="The map couldn't load. Check your connection and reload.";$("#hint").hidden=false;return}
   $("#map").hidden=!m;$("#imm").hidden=!doc;world.hidden=!tree;$("#axis").hidden=!tree;$("#zoom").hidden=!tree;$("#hint").hidden=!tree;
   $("#vmap").classList.toggle("on",m);$("#vtree").classList.toggle("on",tree);$("#vimm").classList.toggle("on",v==="imm");$("#vfun").classList.toggle("on",v==="facts");
