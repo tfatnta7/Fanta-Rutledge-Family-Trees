@@ -63,17 +63,25 @@ dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:3
 .move{position:absolute;left:0;right:0;background:color-mix(in srgb,var(--warn) 16%,transparent);border-top:2px dashed var(--warn)}
 .move span{position:absolute;z-index:2;right:8px;top:2px;padding:0 7px;border-radius:8px;background:var(--panel);font-size:11px;font-weight:600;color:var(--warn);white-space:nowrap}
 .ship{color:var(--warn);white-space:nowrap}
+#dock{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));max-height:60%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 18px;box-shadow:0 16px 48px #0006;z-index:1002;cursor:auto}
+#dock h3{margin:0 36px 8px 0;font-size:16px}#dock p{margin:6px 0 10px}#dock label{font-size:12px;color:var(--muted);min-width:0}#dock select{display:block;width:100%;margin-top:3px}
+#dock .x{float:right;padding:3px 9px}#dock .say{font-size:17px;font-weight:600}button:disabled{opacity:.4;cursor:default}
+.docked #zoom,.docked #hint{display:none}
+.q{border-top:1px solid var(--line);padding:12px 0 4px}.q .d{margin:3px 0 7px}
+@media (max-width:700px){header{gap:6px;padding:8px}header h1{width:100%;font-size:15px}header button,header input{padding:5px 9px;font-size:12px}#search{flex:1;min-width:120px}#hint,#backup{display:none}}
 .tick.today{border-color:var(--warn)}.tick.today span{color:var(--warn)}
 </style>
 </head>
 <body>
 <header>
   <h1>Fanta &amp; Rutledge Family Tree</h1>
+  <button id="tour">▶ Start here</button>
   <span><button id="vtree" class="on">Tree</button> <button id="vmap">Map</button></span>
   <input id="search" type="search" list="names" placeholder="Find a relative…" aria-label="Find a relative"><datalist id="names"></datalist>
   <span><button data-line="" class="on">All</button> <button data-line="F">Fanta</button> <button data-line="R">Rutledge</button></span>
   <button id="moves">⛵ Migration</button>
   <button id="relate">How are we related?</button>
+  <button id="ask">Open questions</button>
   <button id="add" hidden>+ Add person</button>
   <button id="backup">Download backup</button>
   <button id="auth">Sign in to edit</button>
@@ -85,6 +93,7 @@ dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:3
   <div id="zoom"><button id="zin" aria-label="Zoom in">＋</button><button id="zout" aria-label="Zoom out">－</button><button id="fit">Fit all</button><button id="old">Oldest</button></div>
   <div id="map" hidden></div>
   <aside id="panel" hidden></aside>
+  <section id="dock" hidden></section>
 </main>
 <dialog id="editor"><form id="form">
   <label>Full name<input name="name" required></label>
@@ -109,6 +118,6 @@ dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:3
 <script src="stories.js?v=10"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=11"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>

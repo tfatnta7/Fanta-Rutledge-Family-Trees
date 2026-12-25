@@ -5,7 +5,7 @@ const safeImg=u=>/^data:image\/(jpeg|png|webp);base64,/.test(u||"")||/^https:\/\
 let overrides={}, people=new Map(), pos={}, view={x:0,y:0,k:1}, size={w:1,h:1};
 const TEXT=["name","born","died","line","place","married","job","story","notes","flag"];
 let map=null, pins=null;
-let migrants=false, selected=null, lineFilter="", relateFrom=null, canEdit=false, fb=null;
+let migrants=false, selected=null, lineFilter="", spot=null, dockMode="", canEdit=false, fb=null;
 
 function build(){
   people=new Map(FAMILY.map(p=>[p.id,p]));
@@ -155,7 +155,7 @@ function paint(){
   if(selected&&people.has(selected)){
     focus=new Set([selected,...spousesOf(selected),...walk(selected,parentsOf),...walk(selected,childrenOf)]);
   }
-  if(relateFrom&&relateFrom.path)focus=new Set(relateFrom.path);
+  if(spot)focus=new Set(spot);
   const ok=id=>{const p=people.get(id);return p&&(!migrants||p.arrived)&&(!focus||focus.has(id))&&(!lineFilter||p.line===lineFilter||p.line==="B")};
   world.querySelectorAll(".p").forEach(el=>{el.classList.toggle("dim",!ok(el.dataset.id));el.classList.toggle("sel",el.dataset.id===selected)});
   world.querySelectorAll(".edge").forEach(el=>{
@@ -238,47 +238,154 @@ $("#shotdel").onclick=async()=>{
   const s=shots[shotAt];if(!s||!confirm("Delete this photo from the album for everyone?"))return;
   try{await fb.removePhoto(s.id);$("#viewer").close()}catch(err){alert("Not deleted: "+err.message)}
 };
-function relationship(a,b){
+// Used only to word relationships (grandmother rather than grandparent). Anyone not listed gets the neutral word.
+const MEN=new Set("frantisek-sr matej frank-sr spirek frank1 joseph frank-1863 charley chester frank2 irwin david wayne ronald john-r c-anderson wm-lowe john-f wm-arthur ancil charles-sr charles-jr kip dan keith brad chad tanner austin-r austin-rut matthew albert-hall claude wm-black raymond millard thomas-1872 roland alvin jack charles-asher benjamin-asher james-asher".split(" "));
+const WOMEN=new Set("katerina-k marie-t anna-sima marie-1812 katerina anna-s antonie-s catharine christina antonie mary-1877 anna-j mary mary-h barbara-p vera esther gail sarah-a millie sarah-r alma emma sherry amie kaaren kelly kylee taylor annabelle corinne charlene margaret billie connie lessie carolyn pearl clara lillian mary-black ruby bertha lois lugenia sarah-asher elizabeth-asher".split(" "));
+const word=(id,m,f,n)=>MEN.has(id)?m:WOMEN.has(id)?f:n;
+const ordinal=n=>n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
+const great=n=>n<=0?"":n===1?"great-":ordinal(n)+" great-";
+// What b is to a, by blood: walks both people up to their nearest shared ancestor.
+function blood(a,b){
   const depth=id=>{const d=new Map([[id,0]]),q=[id];for(let i=0;i<q.length;i++)for(const p of parentsOf(q[i]))if(!d.has(p)){d.set(p,d.get(q[i])+1);q.push(p)}return d};
   const A=depth(a),B=depth(b),common=[...A.keys()].filter(k=>B.has(k)).sort((x,y)=>A.get(x)+B.get(x)-A.get(y)-B.get(y));
-  if(spousesOf(a).includes(b))return {text:statusOf(a,b)==="divorced"?"former spouse":"spouse",path:[a,b]};
-  if(!common.length)return {text:"no shared ancestor on this tree (they may be connected by marriage)",path:[a,b]};
-  const c=common[0],x=A.get(c),y=B.get(c),great=n=>n<=0?"":n>3?`${n}x-great-`:"great-".repeat(n);
+  if(!common.length)return null;
+  const c=common[0],x=A.get(c),y=B.get(c);
+  const down=(from,d)=>{const out=[];let cur=c;while(cur!==from){const next=[...d.keys()].find(k=>parentsOf(k).includes(cur)&&d.get(k)===d.get(cur)-1);if(!next)break;out.push(next);cur=next}return out};
+  const mine=down(a,A),theirs=down(b,B);
+  let half="";
+  if(x&&y){const p=parentsOf(mine[0]),q=parentsOf(theirs[0]);if(p.length===2&&q.length===2&&p.filter(i=>q.includes(i)).length===1)half="half-"}
   let text;
-  if(y===0)text=x===1?"child":great(x-2)+"grandchild";
-  else if(x===0)text=y===1?"parent":great(y-2)+"grandparent";
-  else if(x===1&&y===1)text="sibling";
-  else if(x===1)text=great(y-2)+"aunt or uncle";
-  else if(y===1)text=great(x-2)+"niece or nephew";
-  else{const n=Math.min(x,y)-1,r=Math.abs(x-y);text=`${["","first","second","third","fourth","fifth","sixth"][n]||n+"th"} cousin${r?`, ${r===1?"once":r===2?"twice":r+" times"} removed`:""}`}
-  const trail=(from,d)=>{const out=[];let cur=c;while(cur!==from){const next=[...d.keys()].find(k=>parentsOf(k).includes(cur)&&d.get(k)===d.get(cur)-1);if(!next)break;out.push(next);cur=next}return out};
-  return {text,path:[c,...trail(a,A),...trail(b,B)]};
+  if(x===0)text=y===1?word(b,"son","daughter","child"):great(y-2)+word(b,"grandson","granddaughter","grandchild");
+  else if(y===0)text=x===1?word(b,"father","mother","parent"):great(x-2)+word(b,"grandfather","grandmother","grandparent");
+  else if(x===1&&y===1)text=half+word(b,"brother","sister","sibling");
+  else if(y===1)text=great(x-2)+word(b,"uncle","aunt","aunt or uncle")+(half?" (half)":"");
+  else if(x===1)text=great(y-2)+word(b,"nephew","niece","niece or nephew")+(half?" (half)":"");
+  else{const n=Math.min(x,y)-1,r=Math.abs(x-y);text=`${half}${["","first","second","third","fourth","fifth","sixth"][n]||ordinal(n)} cousin${r?`, ${r===1?"once":r===2?"twice":r+" times"} removed`:""}`}
+  return {text,path:[...[...mine].reverse(),c,...theirs]};
 }
+// Blood first, then marriage.
+function relationship(a,b){
+  if(spousesOf(a).includes(b))return {text:(statusOf(a,b)==="divorced"?"former ":"")+word(b,"husband","wife","spouse"),path:[a,b]};
+  const r=blood(a,b);if(r)return r;
+  for(const s of spousesOf(b)){const v=blood(a,s);if(v)return {text:v.text,via:s,path:[...v.path,b]}}
+  for(const s of spousesOf(a)){const v=blood(s,b);if(v)return {text:`${word(s,"husband","wife","spouse")}'s ${v.text}`,path:[a,...v.path]}}
+  return null;
+}
+
+// The card along the bottom, shared by the relationship finder and the tour.
+const dock=$("#dock");
+const stored=k=>{try{return localStorage.getItem(k)||""}catch(_){return ""}};
+const remember=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
+function openDock(mode){
+  if(migrants){migrants=false;$("#moves").classList.remove("on")}
+  view_("tree");selected=null;panel.hidden=true;dockMode=mode;spot=null;
+  dock.hidden=false;stage.classList.add("docked");$("#relate").classList.toggle("on",mode==="relate");$("#tour").classList.toggle("on",mode==="tour");
+}
+function closeDock(){
+  if(!dockMode)return;dockMode="";spot=null;dock.hidden=true;stage.classList.remove("docked");
+  $("#relate").classList.remove("on");$("#tour").classList.remove("on");paint();
+}
+const showPeople=ids=>fit(ids,dock.offsetHeight+24);
+
+let meId="",themId="";
+function relateCard(){
+  const list=[...people.values()].sort((a,b)=>a.name.localeCompare(b.name));
+  const opts=(sel,blank)=>`<option value="">${blank}</option>`+list.map(p=>`<option value="${esc(p.id)}"${p.id===sel?" selected":""}>${esc(label(p))}</option>`).join("");
+  dock.innerHTML=`<button data-x class="x" aria-label="Close">✕</button><h3>How are we related?</h3>
+   <div class="two"><label>I am<select id="me">${opts(meId,"Choose yourself")}</select></label><label>Compare with<select id="them">${opts(themId,"Choose anyone, or tap a card")}</select></label></div>
+   <div id="answer" aria-live="polite"></div>`;
+  answer();
+}
+function answer(){
+  const box=$("#answer");
+  spot=null;
+  if(!meId||!themId){box.innerHTML="";paint();return}
+  const a=people.get(meId),b=people.get(themId);
+  if(meId===themId){box.innerHTML="<p class='say'>That's you!</p>";spot=[meId];paint();showPeople(spot);return}
+  const r=relationship(meId,themId);
+  if(!r){box.innerHTML=`<p class="say">No family connection between you and ${esc(b.name)} is shown on this tree.</p>`;spot=[meId,themId];paint();showPeople(spot);return}
+  const say=r.via?`${b.name} is the ${word(themId,"husband","wife","spouse")} of your ${r.text}, ${people.get(r.via).name}.`:`${b.name} is your ${r.text}.`;
+  const shaky=r.path.some((id,i)=>{const next=r.path[i+1];if(!next)return false;const kid=parentsOf(id).includes(next)?id:parentsOf(next).includes(id)?next:"";return kid&&(people.get(kid).unverified||kid==="gail")});
+  box.innerHTML=`<p class="say">${esc(say)}</p><p class="d">${r.path.map(i=>esc(i===meId?"You":people.get(i).name)).join(" → ")}</p>${shaky?'<p class="d">⚠ Part of this line still needs to be confirmed.</p>':""}`;
+  spot=r.path;paint();showPeople(spot);
+}
+dock.addEventListener("change",e=>{
+  if(e.target.id==="me"){meId=e.target.value;remember("me",meId)}else if(e.target.id==="them")themId=e.target.value;else return;
+  answer();
+});
+
+// A short walk through the family for someone seeing the tree for the first time.
+const TOUR=[
+  {t:"Welcome",ids:[],x:"This is the Fanta and Rutledge family. Fanta cards are blue, Rutledge cards are green, and each card sits at the year that person was born."},
+  {t:"From Bohemia to Cleveland",ids:["frank1","anna-s","joseph"],x:"Frank Fanta was a master miller in the town of Beroun. About 1865 or 1866, he and Anna took the family to America. By 1870 they were in Cleveland."},
+  {t:"Joseph, the teenage immigrant",ids:["joseph","antonie-s","antonie","charley"],x:"Joseph was born in Beroun in 1849 and came to Cleveland as a teenager. He married twice. Charley, his son with his first wife, carries the line down to us."},
+  {t:"A soldier in Kentucky",ids:["john-r","sarah-a"],x:"John R. Rutledge served in the Union's 1st Tennessee Infantry. He married Sallie Asher in Garrard County, Kentucky, in 1865. Who his parents were is still a mystery."},
+  {t:"Three generations of police officers",ids:["wm-arthur","charles-sr","charles-jr"],x:"William Arthur Rutledge, his son Charles Sr. and grandson Charles Jr. all served as police officers. Charles Jr. was also an Army veteran."},
+  {t:"The inventor",ids:["wayne","gail"],x:"Dr. Wayne Fanta is named as an inventor on Procter & Gamble patents for insecticide compounds from the 1970s."},
+  {t:"Where the two families meet",ids:["keith","kelly","tanner","taylor"],x:"Keith Fanta and Kelly Rutledge joined the two lines. Tap any card to read more, or try \"How are we related?\"."}
+];
+let step=0;
+function tourCard(){
+  const s=TOUR[step],ids=s.ids.filter(i=>people.has(i));
+  dock.innerHTML=`<button data-x class="x" aria-label="Close">✕</button><div class="d">${step+1} of ${TOUR.length}</div><h3>${esc(s.t)}</h3><p>${esc(s.x)}</p>
+   <button data-step="-1"${step?"":" disabled"}>‹ Back</button> <button data-step="1" class="on">${step<TOUR.length-1?"Next ›":"Done"}</button>`;
+  spot=ids.length?ids:null;paint();if(ids.length)showPeople(ids);else fit();
+}
+dock.addEventListener("click",e=>{
+  if(e.target.closest("[data-x]")){closeDock();return}
+  const b=e.target.closest("[data-step]");if(!b)return;
+  step+=+b.dataset.step;if(step>=TOUR.length){closeDock();fit();return}
+  tourCard();
+});
+
+// Mysteries a relative might be able to solve.
+const QUESTIONS=[
+  {ids:["john-r"],q:"Who were John R. Rutledge's parents?",x:"Finding them is the way to learn when the Rutledges came to America."},
+  {ids:["frank1","anna-s"],q:"Which ship brought the Fantas to America?",x:"Censuses point to about 1865–66. No ship record has been found yet."},
+  {ids:["wayne"],q:"What year was Wayne born?",x:"The family chart says 1933. His obituary says January 13, 1939."},
+  {ids:["gail","david","esther"],q:"Were David Baldwin and Esther Sandvik Gail's parents?",x:"The lines on the family chart are unclear."},
+  {ids:["alma"],q:"Was it Alma Roberta or Alma Alberta?",x:"The family chart and a record index disagree."},
+  {ids:["irwin"],q:"Did Irwin die August 31 or September 2, 1990?",x:"Two sources give different days."},
+  {ids:["austin-rut"],q:"Is Austin's last name Rutledge or Parker?",x:"He is listed under Jamie Parker."},
+  {ids:["charley","irwin","emma","wm-arthur"],q:"Who has old photos?",x:"Pictures of Charley, Irwin, Emma or William Arthur would be a great find."}
+];
+function questions(){
+  closeDock();view_("tree");selected=null;paint();
+  panel.innerHTML=`<button data-close style="float:right" aria-label="Close">✕</button><h2>Open questions</h2>
+   <p class="d">Do you know an answer, or have an old letter, Bible or photo? Tell Tanner.</p>`+
+   QUESTIONS.map((q,i)=>`<div class="q"><strong>${esc(q.q)}</strong><div class="d">${esc(q.x)}</div><button class="chip" data-q="${i}">Show on tree</button></div>`).join("");
+  panel.hidden=false;
+}
+panel.addEventListener("click",e=>{
+  const b=e.target.closest("[data-q]");if(!b)return;
+  const ids=QUESTIONS[+b.dataset.q].ids.filter(i=>people.has(i));
+  panel.hidden=true;openDock("question");const q=QUESTIONS[+b.dataset.q];
+  dock.innerHTML=`<button data-x class="x" aria-label="Close">✕</button><h3>${esc(q.q)}</h3><p>${esc(q.x)}</p><button data-back>‹ All questions</button>`;
+  spot=ids;paint();showPeople(ids);
+});
+dock.addEventListener("click",e=>{if(e.target.closest("[data-back]"))questions()});
+
 function choose(id){
-  if(relateFrom&&!relateFrom.path&&id!==relateFrom.id){
-    const a=relateFrom.id,r=relationship(a,id); relateFrom.path=r.path; selected=null; panel.hidden=true;
-    $("#hint").textContent=`${people.get(a).name} is ${people.get(id).name}'s ${r.text}. Select the button again to clear.`; paint(); fit(r.path); return;
+  if(dockMode==="relate"){
+    if(!meId){meId=id;remember("me",id)}else themId=id;
+    relateCard();return;
   }
-  if(relateFrom&&!relateFrom.path)return;
-  if(relateFrom)endRelate();
-  show(id);
+  closeDock();show(id);
 }
 const HINT=$("#hint").textContent;
-function endRelate(){relateFrom=null;$("#relate").classList.remove("on");$("#hint").textContent="Drag to move, scroll or pinch to zoom, and select anyone to trace their line. Each card sits at its birth year. ⚠ marks details to verify.";paint()}
-
 // Pan and zoom
 function apply(){drawAxis();world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;stage.style.backgroundPosition=`${view.x}px ${view.y}px`}
 function zoom(f,cx=stage.clientWidth/2,cy=stage.clientHeight/2){const k=Math.min(2,Math.max(.05,view.k*f)),r=k/view.k;view={k,x:cx-(cx-view.x)*r,y:cy-(cy-view.y)*r};apply()}
 function center(id,k=1){const p=pos[id];if(!p)return;view={k,x:stage.clientWidth/2-p.x*k,y:stage.clientHeight/2-p.y*k};apply()}
-function fit(ids){
+function fit(ids,reserve=56){
   const pts=(ids||[]).map(i=>pos[i]).filter(Boolean);
   const x0=pts.length?Math.min(...pts.map(p=>p.x))-150:0,x1=pts.length?Math.max(...pts.map(p=>p.x))+150:size.w;
   const y0=pts.length?Math.min(...pts.map(p=>p.y))-90:0,y1=pts.length?Math.max(...pts.map(p=>p.y))+90:size.h;
-  const top=64,h=stage.clientHeight-top-56,k=Math.min(1,stage.clientWidth/(x1-x0),h/(y1-y0));
+  const top=64,h=Math.max(120,stage.clientHeight-top-reserve),k=Math.min(1,stage.clientWidth/(x1-x0),h/(y1-y0));
   view={k,x:(stage.clientWidth-(x0+x1)*k)/2,y:top+(h-(y0+y1)*k)/2};apply();
 }
 const pointers=new Map();let moved=0;
-stage.addEventListener("pointerdown",e=>{if(e.target.closest("aside,#zoom,#map"))return;pointers.set(e.pointerId,e);moved=0});
+stage.addEventListener("pointerdown",e=>{if(e.target.closest("aside,#zoom,#map,#dock"))return;pointers.set(e.pointerId,e);moved=0});
 addEventListener("pointermove",e=>{
   const old=pointers.get(e.pointerId);if(!old)return;
   const other=[...pointers.values()].find(p=>p.pointerId!==e.pointerId);
@@ -288,7 +395,7 @@ addEventListener("pointermove",e=>{
   pointers.set(e.pointerId,e);
 });
 ["pointerup","pointercancel"].forEach(t=>addEventListener(t,e=>{pointers.delete(e.pointerId);stage.classList.remove("drag")}));
-stage.addEventListener("wheel",e=>{if(e.target.closest("aside,#map"))return;e.preventDefault();const r=stage.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+stage.addEventListener("wheel",e=>{if(e.target.closest("aside,#map,#dock"))return;e.preventDefault();const r=stage.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 world.addEventListener("click",e=>{const b=e.target.closest(".p");if(b&&moved<8)choose(b.dataset.id)});
 panel.addEventListener("click",e=>{
   const go=e.target.closest("[data-go]");
@@ -308,17 +415,19 @@ document.querySelectorAll("header [data-line]").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("header [data-line]").forEach(x=>x.classList.toggle("on",x===b));lineFilter=b.dataset.line;paint();drawAxis();
 });
 $("#moves").onclick=()=>{
-  if(relateFrom)endRelate();
+  closeDock();
   migrants=!migrants;selected=null;panel.hidden=true;$("#moves").classList.toggle("on",migrants);view_("tree");
   $("#hint").textContent=migrants?"Highlighted: relatives who came from Bohemia to America. The main family crossed about 1865–70. Select anyone to read their journey.":HINT;
   paint();if(migrants)fit([...people.values()].filter(p=>p.arrived).map(p=>p.id));else fit();
 };
 $("#relate").onclick=()=>{
-  if(relateFrom){endRelate();return}
-  if(!selected){$("#hint").textContent="Select one person first, then choose this button.";return}
-  relateFrom={id:selected};selected=null;panel.hidden=true;$("#relate").classList.add("on");
-  $("#hint").textContent=`Now select someone to compare with ${people.get(relateFrom.id).name}.`;paint();
+  if(dockMode==="relate"){closeDock();return}
+  const picked=selected;openDock("relate");
+  meId=people.has(meId)?meId:people.has(stored("me"))?stored("me"):"";themId=picked&&picked!==meId?picked:"";
+  paint();relateCard();
 };
+$("#tour").onclick=()=>{if(dockMode==="tour"){closeDock();return}openDock("tour");step=0;tourCard()};
+$("#ask").onclick=questions;
 $("#backup").onclick=()=>{
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify([...people.values()],null,2)],{type:"application/json"}));
   a.download="family-tree-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
@@ -428,7 +537,7 @@ function view_(v){
   $("#map").hidden=!m;world.hidden=m;$("#axis").hidden=m;$("#zoom").hidden=m;$("#hint").hidden=m;$("#vmap").classList.toggle("on",m);$("#vtree").classList.toggle("on",!m);
   if(m){selected=null;panel.hidden=true;paint();drawMap();setTimeout(()=>map.invalidateSize(),0)}
 }
-$("#vmap").onclick=()=>view_("map");$("#vtree").onclick=()=>view_("tree");
+$("#vmap").onclick=()=>{closeDock();view_("map")};$("#vtree").onclick=()=>view_("tree");
 
 async function connect(){
   const btn=$("#auth");
