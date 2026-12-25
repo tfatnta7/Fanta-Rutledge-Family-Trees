@@ -113,7 +113,7 @@ function drawAxis(){
   // The band covers only the side of the chart where those who migrated sit.
   const side=[...people.values()].filter(p=>p.arrived&&pos[p.id]).map(p=>pos[p.id].x);
   for(const [a,b,t] of [[1865,1870,"⛵ Fantas move from Bohemia to America, c. 1865–70"],[1880,1881,"⛵ Antonie Kovarik arrives, 1880"]])
-    if(a>=first&&side.length&&lineFilter!=="R")html+=`<div class="move" style="top:${at(a)}px;height:${Math.max(3,at(b)-at(a))}px;left:${view.x+(Math.min(...side)-125)*view.k}px;width:${(Math.max(...side)-Math.min(...side)+250)*view.k}px;right:auto"><span>${t}</span></div>`;
+    if(a>=first&&side.length&&(!lineFilter||lineFilter==="F"))html+=`<div class="move" style="top:${at(a)}px;height:${Math.max(3,at(b)-at(a))}px;left:${view.x+(Math.min(...side)-125)*view.k}px;width:${(Math.max(...side)-Math.min(...side)+250)*view.k}px;right:auto"><span>${t}</span></div>`;
   for(let c=Math.floor(first/100)*100;c<=now;c+=100){
     const top=at(Math.max(c,first)),bottom=at(Math.min(c+100,now));
     if(bottom>0&&top<h&&(c/100)%2===0)html+=`<div class="band" style="top:${top}px;height:${bottom-top}px"></div>`;
@@ -239,8 +239,8 @@ $("#shotdel").onclick=async()=>{
   try{await fb.removePhoto(s.id);$("#viewer").close()}catch(err){alert("Not deleted: "+err.message)}
 };
 // Used only to word relationships (grandmother rather than grandparent). Anyone not listed gets the neutral word.
-const MEN=new Set("frantisek-sr matej frank-sr spirek frank1 joseph frank-1863 charley chester frank2 irwin david wayne ronald john-r c-anderson wm-lowe john-f wm-arthur ancil charles-sr charles-jr kip dan keith brad chad tanner austin-r austin-rut matthew albert-hall claude wm-black raymond millard thomas-1872 roland alvin jack charles-asher benjamin-asher james-asher".split(" "));
-const WOMEN=new Set("katerina-k marie-t anna-sima marie-1812 katerina anna-s antonie-s catharine christina antonie mary-1877 anna-j mary mary-h barbara-p vera esther gail sarah-a millie sarah-r alma emma sherry amie kaaren kelly kylee taylor annabelle corinne charlene margaret billie connie lessie carolyn pearl clara lillian mary-black ruby bertha lois lugenia sarah-asher elizabeth-asher".split(" "));
+const MEN=new Set("sebre sd-baldwin otto bruce harvey-sandvik roy-sandvik robert-sandvik frantisek-sr matej frank-sr spirek frank1 joseph frank-1863 charley chester frank2 irwin david wayne ronald john-r c-anderson wm-lowe john-f wm-arthur ancil charles-sr charles-jr kip dan keith brad chad tanner austin-r austin-rut matthew albert-hall claude wm-black raymond millard thomas-1872 roland alvin jack charles-asher benjamin-asher james-asher".split(" "));
+const WOMEN=new Set("merle ethel lois-baldwin sara-l jessie-baldwin louise-baldwin florence-baldwin mina katerina-k marie-t anna-sima marie-1812 katerina anna-s antonie-s catharine christina antonie mary-1877 anna-j mary mary-h barbara-p vera esther gail sarah-a millie sarah-r alma emma sherry amie kaaren kelly kylee taylor annabelle corinne charlene margaret billie connie lessie carolyn pearl clara lillian mary-black ruby bertha lois lugenia sarah-asher elizabeth-asher".split(" "));
 const word=(id,m,f,n)=>MEN.has(id)?m:WOMEN.has(id)?f:n;
 const ordinal=n=>n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
 const great=n=>n<=0?"":n===1?"great-":ordinal(n)+" great-";
@@ -305,7 +305,7 @@ function answer(){
   const r=relationship(meId,themId);
   if(!r){box.innerHTML=`<p class="say">No family connection between you and ${esc(b.name)} is shown on this tree.</p>`;spot=[meId,themId];paint();showPeople(spot);return}
   const say=r.via?`${b.name} is the ${word(themId,"husband","wife","spouse")} of your ${r.text}, ${people.get(r.via).name}.`:`${b.name} is your ${r.text}.`;
-  const shaky=r.path.some((id,i)=>{const next=r.path[i+1];if(!next)return false;const kid=parentsOf(id).includes(next)?id:parentsOf(next).includes(id)?next:"";return kid&&(people.get(kid).unverified||kid==="gail")});
+  const shaky=r.path.some((id,i)=>{const next=r.path[i+1];if(!next)return false;const kid=parentsOf(id).includes(next)?id:parentsOf(next).includes(id)?next:"";return kid&&people.get(kid).unverified});
   box.innerHTML=`<p class="say">${esc(say)}</p><p class="d">${r.path.map(i=>esc(i===meId?"You":people.get(i).name)).join(" → ")}</p>${shaky?'<p class="d">⚠ Part of this line still needs to be confirmed.</p>':""}`;
   spot=r.path;paint();showPeople(spot);
 }
@@ -316,13 +316,15 @@ dock.addEventListener("change",e=>{
 
 // A short walk through the family for someone seeing the tree for the first time.
 const TOUR=[
-  {t:"Welcome",ids:[],x:"This is the Fanta and Rutledge family. Fanta cards are blue, Rutledge cards are green, and each card sits at the year that person was born."},
+  {t:"Welcome",ids:[],x:"This is our family in four branches: Fanta (blue), Rutledge (green), Baldwin (orange) and Swanson (pink). Each card sits at the year that person was born."},
   {t:"From Bohemia to Cleveland",ids:["frank1","anna-s","joseph"],x:"Frank Fanta was a master miller in the town of Beroun. About 1865 or 1866, he and Anna took the family to America. By 1870 they were in Cleveland."},
   {t:"Joseph, the teenage immigrant",ids:["joseph","antonie-s","antonie","charley"],x:"Joseph was born in Beroun in 1849 and came to Cleveland as a teenager. He married twice. Charley, his son with his first wife, carries the line down to us."},
   {t:"A soldier in Kentucky",ids:["john-r","sarah-a"],x:"John R. Rutledge served in the Union's 1st Tennessee Infantry. He married Sallie Asher in Garrard County, Kentucky, in 1865. Who his parents were is still a mystery."},
   {t:"Three generations of police officers",ids:["wm-arthur","charles-sr","charles-jr"],x:"William Arthur Rutledge, his son Charles Sr. and grandson Charles Jr. all served as police officers. Charles Jr. was also an Army veteran."},
   {t:"The inventor",ids:["wayne","gail"],x:"Dr. Wayne Fanta is named as an inventor on Procter & Gamble patents for insecticide compounds from the 1970s."},
-  {t:"Where the two families meet",ids:["keith","kelly","tanner","taylor"],x:"Keith Fanta and Kelly Rutledge joined the two lines. Tap any card to read more, or try \"How are we related?\"."}
+  {t:"The Baldwin branch",ids:["gail","david","esther","sebre","ethel"],x:"Gail Baldwin was born in Chicago in 1939. Her mother Esther was a Sandvik, and her father David's family goes back to McHenry, Illinois."},
+  {t:"The Swanson branch",ids:["sherry","roland","billie"],x:"Sherry Swanson was born in Chicago in 1947 to Roland and Billie Jo. Billie Jo was born in Texas, and they married there in 1945."},
+  {t:"Where the families meet",ids:["keith","kelly","tanner","taylor"],x:"Keith Fanta and Kelly Rutledge brought all four branches together. Tap any card to read more, or try \"How are we related?\"."}
 ];
 let step=0;
 function tourCard(){
@@ -343,7 +345,7 @@ const QUESTIONS=[
   {ids:["john-r"],q:"Who were John R. Rutledge's parents?",x:"Finding them is the way to learn when the Rutledges came to America."},
   {ids:["frank1","anna-s"],q:"Which ship brought the Fantas to America?",x:"Censuses point to about 1865–66. No ship record has been found yet."},
   {ids:["wayne"],q:"What year was Wayne born?",x:"The family chart says 1933. His obituary says January 13, 1939."},
-  {ids:["gail","david","esther"],q:"Were David Baldwin and Esther Sandvik Gail's parents?",x:"The lines on the family chart are unclear."},
+  {ids:["roland"],q:"Was Roland Swanson's middle name Walter?",x:"If so, records trace the Swansons back to parents from Sweden."},
   {ids:["alma"],q:"Was it Alma Roberta or Alma Alberta?",x:"The family chart and a record index disagree."},
   {ids:["irwin"],q:"Did Irwin die August 31 or September 2, 1990?",x:"Two sources give different days."},
   {ids:["austin-rut"],q:"Is Austin's last name Rutledge or Parker?",x:"He is listed under Jamie Parker."},

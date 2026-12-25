@@ -106,5 +106,22 @@ const moves={frank1:fam,"anna-s":fam,catharine:fam,christina:fam,"mary-h":fam,"b
 joseph:"His 1900 census says he arrived in 1865 and his 1910 census says 1866. No ship record has been found yet.",
 antonie:"Her 1900 census says she arrived in 1880. No ship record has been found yet.",
 "antonie-s":"Born in Bohemia and married in Cuyahoga County in 1876, so she had arrived by then. No ship record has been found yet."};
+// Ancestry record links open fully only with an Ancestry account.
+const an=(t,c,r)=>({t:"Ancestry: "+t,u:"https://www.ancestry.com/search/collections/"+c+"/records/"+r});
+const gb=an("Gail's 1939 baptism",60722,617623), y50=an("1950 census, Baldwin household",62308,131510217), dm=an("1931 church marriage",60722,619566), dr=an("WWII draft card",2238,40083234), ss=an("Social Security claim, 1957",60901,810574930), c20=an("1920 census, Chicago",6061,72757490), c30b=an("1930 census, Chicago",6224,84419672), sm=an("1907 marriage",2556,482958), w1=an("WWI draft card",6482,23139559), ssS=an("Social Security claim, 1952",60901,4347378), c80b=an("1880 census, McHenry",6742,21520621), eb=an("Esther's 1908 baptism",60722,196828), c30s=an("1930 census, Sandvik household",6224,84027023), od=an("1973 death certificate",60716,1907138), sw=an("1950 census, Swanson household",62308,225872657), tx=an("1945 Texas marriage record",9168,132330429);
+Object.assign(add,{
+"gail":{notes:"Confidence that David and Esther are her parents: very high, about 99% (her baptism record names both, and the 1940 and 1950 censuses list her in their home).",sources:[gb,y50]},
+"david":{story:"Born in Chicago in 1909. He married Esther Sandvik in Oak Park in 1931. By 1950 the family was living in Fort Wayne, Indiana.",notes:"Confidence that Sebre and Ethel are his parents: very high, about 97% (1920 and 1930 censuses).",sources:[dm,dr,ss,c20,c30b,y50]},
+"esther":{story:"Born and baptized in Chicago in 1908. In 1930 she was a secretary, living with her parents.",notes:"Confidence that Otto and Mina are her parents: very high, about 99% (baptism record and 1930 census).",sources:[eb,c30s,dm]},
+"sebre":{story:"Born in McHenry, Illinois, in 1877 and later lived in Chicago. His WWI draft card records gray hair and blue eyes.",notes:"Confidence that S. D. and Sara L. are his parents: about 92%. The 1880 census spells the son Seba, but the county and birth year match.",sources:[sm,w1,ssS,c80b,c20]},
+"ethel":{sources:[sm,c20]},
+"sd-baldwin":{sources:[c80b]},
+"sara-l":{sources:[c80b]},
+"otto":{notes:"Esther's father.",sources:[eb,c30s,od]},
+"mina":{sources:[eb,c30s]},
+"sherry":{sources:[sw]},
+"billie":{notes:"Confidence that she is the Billie Jo Taylor who married in Texas in 1945: about 95% (the 1950 census shows Billie J., born in Texas, as Roland's wife).",sources:[tx,sw]},
+"roland":{notes:"His parents are not yet confirmed.",sources:[sw,tx]}
+});
 FAMILY.forEach(p=>Object.assign(p,{story:"",sources:[]},add[p.id]||{},{migration:moves[p.id]||""}));
 })();
