@@ -59,6 +59,9 @@ dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:3
 .band{position:absolute;left:0;right:0;background:color-mix(in srgb,var(--f) 6%,transparent)}
 .tick{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
 .tick span{position:absolute;left:8px;top:-9px;padding:0 7px;border-radius:8px;background:var(--panel);font-size:11px;font-weight:600;color:var(--muted)}
+.move{position:absolute;left:0;right:0;background:color-mix(in srgb,var(--warn) 16%,transparent);border-top:2px dashed var(--warn)}
+.move span{position:absolute;z-index:2;right:8px;top:2px;padding:0 7px;border-radius:8px;background:var(--panel);font-size:11px;font-weight:600;color:var(--warn);white-space:nowrap}
+.ship{color:var(--warn);white-space:nowrap}
 .tick.today{border-color:var(--warn)}.tick.today span{color:var(--warn)}
 </style>
 </head>
@@ -68,6 +71,7 @@ dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:3
   <span><button id="vtree" class="on">Tree</button> <button id="vmap">Map</button></span>
   <input id="search" type="search" list="names" placeholder="Find a relative…" aria-label="Find a relative"><datalist id="names"></datalist>
   <span><button data-line="" class="on">All</button> <button data-line="F">Fanta</button> <button data-line="R">Rutledge</button></span>
+  <button id="moves">⛵ Migration</button>
   <button id="relate">How are we related?</button>
   <button id="add" hidden>+ Add person</button>
   <button id="backup">Download backup</button>
@@ -100,10 +104,10 @@ dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:3
 <dialog id="viewer"><img id="shotimg" alt=""><p id="shottext" class="d"></p>
   <button id="shotprev">‹ Previous</button> <button id="shotnext">Next ›</button> <button id="shotdel">Delete</button> <button id="shotclose" class="on">Close</button></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dagre/0.8.5/dagre.min.js"></script>
-<script src="data.js?v=3"></script>
-<script src="stories.js?v=4"></script>
+<script src="data.js?v=4"></script>
+<script src="stories.js?v=5"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="config.js"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

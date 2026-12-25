@@ -5,7 +5,7 @@ const safeImg=u=>/^data:image\/(jpeg|png|webp);base64,/.test(u||"")||/^https:\/\
 let overrides={}, people=new Map(), pos={}, view={x:0,y:0,k:1}, size={w:1,h:1};
 const TEXT=["name","born","died","line","place","married","job","story","notes","flag"];
 let map=null, pins=null;
-let selected=null, lineFilter="", relateFrom=null, canEdit=false, fb=null;
+let migrants=false, selected=null, lineFilter="", relateFrom=null, canEdit=false, fb=null;
 
 function build(){
   people=new Map(FAMILY.map(p=>[p.id,p]));
@@ -95,6 +95,9 @@ function drawAxis(){
   const axis=$("#axis");if(!scale.length)return;
   const first=scale[0][0],now=new Date().getFullYear(),at=y=>view.y+yAt(y)*view.k,h=stage.clientHeight;
   let html="",last=-99;
+  // When the Fantas crossed the Atlantic.
+  for(const [a,b,t] of [[1865,1870,"⛵ Fantas move from Bohemia to America, c. 1865–70"],[1880,1881,"⛵ Antonie Kovarik arrives, 1880"]])
+    if(a>=first)html+=`<div class="move" style="top:${at(a)}px;height:${Math.max(3,at(b)-at(a))}px"><span>${t}</span></div>`;
   for(let c=Math.floor(first/100)*100;c<=now;c+=100){
     const top=at(Math.max(c,first)),bottom=at(Math.min(c+100,now));
     if(bottom>0&&top<h&&(c/100)%2===0)html+=`<div class="band" style="top:${top}px;height:${bottom-top}px"></div>`;
@@ -120,7 +123,7 @@ function render(){
     return `<div class="unit" style="left:${left}px;top:${top}px">`+u.members.map((id,i)=>{
       const p=people.get(id); pos[id]={x:n.x,y:top+29+58*i};
       const st=u.members.map(o=>o!==id&&spousesOf(id).includes(o)?statusOf(id,o):"").find(Boolean)||"";
-      return `<button class="p" data-l="${esc(p.line)}" data-id="${esc(id)}">${avatar(p)}<span><span class="n">${esc(p.name)}</span><br><span class="d">${esc(years(p))}</span>${i&&st?` <span class="tag">${esc(st)}</span>`:""}</span>${p.flag?'<span class="fl" title="Needs verification">⚠</span>':""}</button>`;
+      return `<button class="p" data-l="${esc(p.line)}" data-id="${esc(id)}">${avatar(p)}<span><span class="n">${esc(p.name)}</span><br><span class="d">${esc(years(p))}${p.arrived?` <span class="ship" title="Came to America">⛵ ${esc(p.arrived)}</span>`:""}</span>${i&&st?` <span class="tag">${esc(st)}</span>`:""}</span>${p.flag?'<span class="fl" title="Needs verification">⚠</span>':""}</button>`;
     }).join("")+"</div>";
   }).join("");
   world.innerHTML=`<svg width="${size.w}" height="${size.h}">${paths}</svg>${cards}`;
@@ -136,7 +139,7 @@ function paint(){
     focus=new Set([selected,...spousesOf(selected),...walk(selected,parentsOf),...walk(selected,childrenOf)]);
   }
   if(relateFrom&&relateFrom.path)focus=new Set(relateFrom.path);
-  const ok=id=>{const p=people.get(id);return p&&(!focus||focus.has(id))&&(!lineFilter||p.line===lineFilter||p.line==="B")};
+  const ok=id=>{const p=people.get(id);return p&&(!migrants||p.arrived)&&(!focus||focus.has(id))&&(!lineFilter||p.line===lineFilter||p.line==="B")};
   world.querySelectorAll(".p").forEach(el=>{el.classList.toggle("dim",!ok(el.dataset.id));el.classList.toggle("sel",el.dataset.id===selected)});
   world.querySelectorAll(".edge").forEach(el=>{
     const c=el.dataset.child, ps=el.dataset.par.split(" "), on=ok(c)&&ps.some(ok);
@@ -152,7 +155,7 @@ function show(id){
    ${safeImg(p.photo)?`<img class="big" src="${esc(p.photo)}" alt="${esc(p.name)}">`:""}
    <h2>${esc(p.name)}</h2><div class="d">${esc(lifeLine(p))}</div>
    ${p.flag?`<div class="note">⚠ ${esc(p.flag)}</div>`:""}
-   ${fact("Place",p.place)}${fact("Married",p.married)}${fact("Occupation / service",p.job)}${fact("Story",p.story)}${fact("Notes",p.notes)}
+   ${fact("Place",p.place)}${fact("Married",p.married)}${fact("Occupation / service",p.job)}${fact("Journey to America",p.migration)}${fact("Story",p.story)}${fact("Notes",p.notes)}
    ${(p.sources||[]).length?`<h3>Sources</h3>${p.sources.filter(s=>/^https:\/\//.test(s.u)).map(s=>`<div><a style="color:var(--f)" href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">${esc(s.t)}</a></div>`).join("")}`:""}
    ${chips("Parents",parentsOf(id))}${spousesOf(id).length?`<h3>Spouse / partner</h3>${spousesOf(id).map(i=>`<button class="chip" data-go="${esc(i)}">${esc(people.get(i).name)}${statusOf(id,i)?` · ${esc(statusOf(id,i))}`:""}</button>`).join("")}`:""}${chips("Siblings",siblingsOf(id))}${chips("Children",childrenOf(id))}
    <h3>Traced</h3><div>${walk(id,parentsOf).size} ancestors · ${walk(id,childrenOf).size} descendants</div>
@@ -243,6 +246,7 @@ function choose(id){
   if(relateFrom)endRelate();
   show(id);
 }
+const HINT=$("#hint").textContent;
 function endRelate(){relateFrom=null;$("#relate").classList.remove("on");$("#hint").textContent="Drag to move, scroll or pinch to zoom, and select anyone to trace their line. Each card sits at its birth year. ⚠ marks details to verify.";paint()}
 
 // Pan and zoom
@@ -276,7 +280,7 @@ panel.addEventListener("click",e=>{
   else if(e.target.closest("[data-edit]"))edit(selected);
 });
 $("#zin").onclick=()=>zoom(1.3);$("#zout").onclick=()=>zoom(1/1.3);$("#fit").onclick=()=>fit();
-$("#old").onclick=()=>center("vit",.9);
+$("#old").onclick=()=>center("frantisek-sr",.9);
 $("#search").addEventListener("change",e=>{
   const q=e.target.value.trim().toLowerCase();if(!q)return;
   const list=[...people.values()];
@@ -286,6 +290,12 @@ $("#search").addEventListener("change",e=>{
 document.querySelectorAll("header [data-line]").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("header [data-line]").forEach(x=>x.classList.toggle("on",x===b));lineFilter=b.dataset.line;paint();
 });
+$("#moves").onclick=()=>{
+  if(relateFrom)endRelate();
+  migrants=!migrants;selected=null;panel.hidden=true;$("#moves").classList.toggle("on",migrants);view_("tree");
+  $("#hint").textContent=migrants?"Highlighted: relatives who came from Bohemia to America. The main family crossed about 1865–70. Select anyone to read their journey.":HINT;
+  paint();if(migrants)fit([...people.values()].filter(p=>p.arrived).map(p=>p.id));else fit();
+};
 $("#relate").onclick=()=>{
   if(relateFrom){endRelate();return}
   if(!selected){$("#hint").textContent="Select one person first, then choose this button.";return}
@@ -370,7 +380,7 @@ form.addEventListener("input",e=>{const cal=e.target.closest(".cal");if(cal)draw
 form.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest(".cal"))e.preventDefault()});
 
 // Map
-const GAZ=[["ponědraž",49.1161,14.7019],["kolence",49.10,14.77],["beroun",49.964,14.072],["unhošť",50.085,14.130],["rokycany",49.743,13.595],["trubín",49.945,13.995],["bay village",41.485,-81.922],["westlake",41.455,-81.918],["cleveland",41.499,-81.694],["cincinnati",39.103,-84.512],["fairfield",39.346,-84.561],["butler co",39.40,-84.561],["garrard co",37.64,-84.54],["czechoslovakia",49.8,15.5]];
+const GAZ=[["ponědraž",49.1161,14.7019],["kolence",49.10,14.77],["tuchoměřice",50.133,14.283],["beroun",49.964,14.072],["unhošť",50.085,14.130],["rokycany",49.743,13.595],["trubín",49.945,13.995],["bay village",41.485,-81.922],["westlake",41.455,-81.918],["cleveland",41.499,-81.694],["cincinnati",39.103,-84.512],["fairfield",39.346,-84.561],["butler co",39.40,-84.561],["garrard co",37.64,-84.54],["czechoslovakia",49.8,15.5]];
 const known=t=>{const q=String(t||"").toLowerCase(),g=GAZ.find(g=>q.includes(g[0]));return g?[g[1],g[2]]:null};
 async function locate(place){
   if(known(place))return known(place);
@@ -392,7 +402,7 @@ function drawMap(){
     for(const {p,where} of list){const b=document.createElement("button");b.textContent=p.name;b.style.cssText="display:block;margin:4px 0;color:#141b2d;background:#fff;border-color:#d5dceb";b.onclick=()=>{view_("tree");show(p.id);center(p.id)};const d=document.createElement("small");d.textContent=where;box.append(b,d)}
     L.circleMarker(at,{radius:8+Math.min(10,list.length),color:list[0].p.line==="R"?"#047857":"#2563eb",fillOpacity:.6}).addTo(pins).bindPopup(box).bindTooltip(String(list.length));
   }
-  L.polyline([[49.964,14.072],[41.499,-81.694]],{color:"#b45309",dashArray:"8 8"}).addTo(pins).bindTooltip("Fanta family: Bohemia to Cleveland",{sticky:true});
+  L.polyline([[49.964,14.072],[41.499,-81.694]],{color:"#b45309",dashArray:"8 8"}).addTo(pins).bindTooltip("Fanta family: Bohemia to Cleveland, c. 1865–70",{sticky:true});
   if(spots.size)map.fitBounds([...spots.values()].map(s=>s.at),{padding:[50,50]});
 }
 function view_(v){
