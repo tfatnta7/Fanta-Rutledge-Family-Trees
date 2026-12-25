@@ -370,7 +370,7 @@ form.addEventListener("input",e=>{const cal=e.target.closest(".cal");if(cal)draw
 form.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest(".cal"))e.preventDefault()});
 
 // Map
-const GAZ=[["ponědraž",49.1161,14.7019],["kolence",49.10,14.77],["bay village",41.485,-81.922],["westlake",41.455,-81.918],["cleveland",41.499,-81.694],["cincinnati",39.103,-84.512],["fairfield",39.346,-84.561],["butler co",39.40,-84.561],["garrard co",37.64,-84.54],["czechoslovakia",49.8,15.5]];
+const GAZ=[["ponědraž",49.1161,14.7019],["kolence",49.10,14.77],["beroun",49.964,14.072],["unhošť",50.085,14.130],["rokycany",49.743,13.595],["trubín",49.945,13.995],["bay village",41.485,-81.922],["westlake",41.455,-81.918],["cleveland",41.499,-81.694],["cincinnati",39.103,-84.512],["fairfield",39.346,-84.561],["butler co",39.40,-84.561],["garrard co",37.64,-84.54],["czechoslovakia",49.8,15.5]];
 const known=t=>{const q=String(t||"").toLowerCase(),g=GAZ.find(g=>q.includes(g[0]));return g?[g[1],g[2]]:null};
 async function locate(place){
   if(known(place))return known(place);
@@ -392,7 +392,7 @@ function drawMap(){
     for(const {p,where} of list){const b=document.createElement("button");b.textContent=p.name;b.style.cssText="display:block;margin:4px 0;color:#141b2d;background:#fff;border-color:#d5dceb";b.onclick=()=>{view_("tree");show(p.id);center(p.id)};const d=document.createElement("small");d.textContent=where;box.append(b,d)}
     L.circleMarker(at,{radius:8+Math.min(10,list.length),color:list[0].p.line==="R"?"#047857":"#2563eb",fillOpacity:.6}).addTo(pins).bindPopup(box).bindTooltip(String(list.length));
   }
-  L.polyline([[49.1161,14.7019],[41.499,-81.694]],{color:"#b45309",dashArray:"8 8"}).addTo(pins).bindTooltip("Fanta family: Bohemia to Cleveland",{sticky:true});
+  L.polyline([[49.964,14.072],[41.499,-81.694]],{color:"#b45309",dashArray:"8 8"}).addTo(pins).bindTooltip("Fanta family: Bohemia to Cleveland",{sticky:true});
   if(spots.size)map.fitBounds([...spots.values()].map(s=>s.at),{padding:[50,50]});
 }
 function view_(v){

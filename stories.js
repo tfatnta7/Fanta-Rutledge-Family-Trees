@@ -15,15 +15,21 @@ const csr={t:"Tribute Archive: Charles H. Rutledge, Sr.",u:"https://www.tributea
 const anc={t:"Ancestry record index: Charles Rutledge",u:"https://www.ancestry.com/genealogy/records/results?firstName=charles&lastName=rutledge&page=2"};
 const fgc={t:"Find a Grave: Charles Anderson Rutledge",u:"https://www.findagrave.com/memorial/167747603/charles-anderson-rutledge"};
 const dc=(t,id)=>({t:"FamilySearch: "+t,u:"https://www.familysearch.org/ark:/61903/1:1:"+id});
+const br=(y,v,n)=>({t:"Beroun parish baptisms, "+y+" (Beroun "+v+", scan "+n+")",u:"https://ebadatelna.soapraha.cz/d/"+(v==14?3916:3917)+"/"+n});
+const b49=br(1849,14,199), b56=br(1856,15,138);
 const add={
-"mary-h":{place:"Born in Baroun (likely Beroun), Bohemia",story:"Her Ohio death record names Frank Fanta and Anna Spirek as her parents, which makes her Joseph's sister. It gives her birthplace as Baroun, Bohemia, and her death in Cleveland.",sources:[dc("Ohio death record","X6G7-ZFM")]},
+"frank-sr":{story:"Named in Beroun baptism records of 1849 and 1856 as the father of Frank (František). He was a journeyman miller in Unhošť and had died by 1849.",sources:[b49,b56]},
+"anna-sima":{story:"Named in Beroun baptism records as Frank's mother, born Šíma, from Rokycany. She had died by 1856.",sources:[b49,b56]},
+spirek:{story:"Named in Beroun baptism records as Anna Spirek's father. The 1849 entry calls him a resident of Beroun; the 1856 entry calls him a farmer or estate manager there.",sources:[b49,b56]},
+katerina:{story:"Named in Beroun baptism records as Anna Spirek's mother, born Kočí, from Trubín, near Beroun. She had died by 1849.",sources:[b49,b56]},
+"mary-h":{story:"She was baptized Marie in Beroun on September 2, 1856, the day she was born, at house No. 96 in the town. Her Ohio death record names Frank Fanta and Anna Spirek as her parents and gives her birth date as September 5.",sources:[b56,dc("Ohio death record","X6G7-ZFM")]},
 "barbara-p":{story:"Her Ohio death record names Frank Fanta and Anna Spirek as her parents, which makes her Joseph's sister.",sources:[dc("Ohio death record","XZ8R-8L5")]},
 vit:{story:"A WikiTree profile says Vít came from Ponědraž and married Alena, a widow in the village of Kolence, which made him stepfather to her son Vavřinec.",sources:[vav,wt],flag:"WikiTree shows Vít as the stepfather of Vavřinec (c. 1640–1700), who was Martin's father. That would make Vít Martin's step-grandfather, not his father."},
 martin:{story:"WikiTree records Martin as a son of Vavřinec Fanta, with a brother Jiří who went by Lískovec.",sources:[vav],flag:"WikiTree puts Vavřinec Fanta between Vít and Martin. Please check."},
-hlinsky:{born:"May 3, 1702",died:"Jan 2, 1759",place:"Born in Kolence, Bohemia",sources:[wt]},
-frank1:{story:"Background on his adopted city, not on Frank himself: Cleveland had three Czech families in 1850 and 696 by 1870. The first arrivals of the 1850s lived on Hill, Cross and Commercial streets, in today's Flats.",sources:[cz,fg]},
-"anna-s":{story:"A Find a Grave family listing gives her dates as 1825–1903, which agrees with the family chart.",sources:[fg]},
-joseph:{born:"Feb 24, 1849",died:"Feb 18, 1937",story:"His Ohio death record names Frank Fanta and Anna (spelled Spisek there) as his parents. It shows he was born in Bohemia and died in Lakewood, Ohio.",sources:[dc("Ohio death record","XZDG-BXD"),jos,fg]},
+hlinsky:{born:"May 3, 1702",died:"Jan 2, 1759",place:"Born in Kolence, Bohemia",sources:[wt],flag:"The family chart shows Frank (born about 1813) as his son. Beroun baptism records name Frank's father as František Fanta of Unhošť, so that link was removed. No connection between the two lines has been found."},
+frank1:{story:"Beroun baptism records show him as a journeyman miller and groats maker in 1849, and a master miller and burgher of the town by 1856. In his adopted city, Cleveland had three Czech families in 1850 and 696 by 1870.",sources:[b49,b56,cz,fg]},
+"anna-s":{story:"Born Anna Špírek, daughter of František Špírek and Kateřina Kočí. A Find a Grave family listing gives her dates as 1825–1903, which agrees with the family chart.",sources:[b49,b56,fg]},
+joseph:{died:"Feb 18, 1937",story:"He was born in Beroun on February 22, 1849, at house No. 29 in the Pilsen suburb, and baptized the next day. His Ohio death record names Frank Fanta and Anna (spelled Spisek there) as his parents, gives his birth date as February 24, and shows he died in Lakewood, Ohio.",sources:[b49,dc("Ohio death record","XZDG-BXD"),jos,fg]},
 frank2:{sources:[fg],flag:"Censuses list a son named Frank in Joseph's household, so this link may well be right. His birth year and birthplace are not confirmed. Joseph also had a brother Frank (1863–1953), who is a different man."},
 irwin:{story:"He married Vera Wuebker of Bay Village in 1936.",sources:[bay,wt],flag:"Your chart says he died Aug 31, 1990. WikiTree says Sep 2, 1990. Please check."},
 vera:{job:"Worked in the Bay High School guidance counselor's office",story:"Vera Anna Wuebker was in the first senior class to graduate in Bay Village, in 1927. Her father, Ernest Wuebker, was West Dover's first rural postman. She married Herb (Irwin) Fanta in 1936.",sources:[bay]},
