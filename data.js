@@ -46,7 +46,7 @@ const rows = [
 ["ancil","Ancil P. 'Jack' Rutledge","R","1904","1981",{parents:["c-anderson","millie"]}],
 ["charles-sr","Charles H. Rutledge, Sr.","R","1923","2009",{job:"Police Officer",place:"Fairfield, OH",married:"Mar 28, 1940, Greenup Co., KY",parents:["wm-arthur","alma"]}],
 ["emma","Emma Hall","R","1922","Deceased",{spouse:"charles-sr",parents:["albert-hall","connie"]}],
-["charles-jr","Charles H. Rutledge, Jr.","R","1946","2016",{job:"U.S. Army Veteran · CPD Police Officer",parents:["charles-sr","emma"]}],
+["charles-jr","Charles H. Rutledge, Jr.","R","1946","2016",{photo:"https://images.findagrave.com/photos/2018/356/174189685_8bd83890-7fda-4662-aef4-a5ee5b5e2abd.jpeg",job:"U.S. Army Veteran · CPD Police Officer",parents:["charles-sr","emma"]}],
 ["sherry","Sherry Lynn (Swanson) Rutledge","S","Jun 4, 1947","Jun 19, 2005",{place:"Born in Chicago, IL",spouse:"charles-jr",parents:["roland","billie"]}],
 ["kip","Kip Fanta","F","","",{parents:["wayne","gail"]}],
 ["amie","Amie","F","","",{spouse:"kip"}],

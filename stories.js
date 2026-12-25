@@ -54,7 +54,7 @@ wayne:{born:"Jan 13, 1939",died:"Dec 28, 2017",job:"Inventor on Procter & Gamble
 "charles-sr":{born:"May 17, 1923",died:"Jan 27, 2009",place:"Died in Fairfield, OH",story:"His services were held at Arlington Memorial Gardens Chapel.",sources:[csr,anc]},
 alma:{sources:[anc]},
 "c-anderson":{sources:[fgc]},
-"charles-jr":{born:"May 16, 1946",died:"Oct 24, 2016",place:"Born in Cincinnati, OH",story:"Chuck was a U.S. Army veteran and retired Cincinnati police officer. A friend wrote in his guest book that the two were hired as police cadets together in September 1964, and served together in the 311th Field Hospital and in Vietnam.",sources:[chuck]},
+"charles-jr":{born:"May 16, 1946",died:"Oct 24, 2016",place:"Born in Cincinnati, OH",story:"Chuck was a U.S. Army veteran and retired Cincinnati police officer. A friend wrote in his guest book that the two were hired as police cadets together in September 1964, and served together in the 311th Field Hospital and in Vietnam.",notes:"Portrait: Find a Grave contributor photo (memorial 174189685; name, Jr., 1946-2016 and Mount Healthy, OH burial match).",sources:[chuck,{t:"Find a Grave: Charles H. Rutledge Jr.",u:"https://www.findagrave.com/memorial/174189685"}]},
 "anna-j":{story:"Born in Cleveland to Anton Jedlicka and Lillian Burda. She married Charles Fanta on May 2, 1904.",notes:"Confidence: very high, about 98%, from the 1904 marriage record.",sources:[w04]},
 sherry:{story:"Sherrilyn, known as Sherri, was the first of three daughters of Roland and Billie Swanson. She died of cancer in 2005.",sources:[enq,chuck]}
 };
