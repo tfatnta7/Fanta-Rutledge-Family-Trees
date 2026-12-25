@@ -86,14 +86,14 @@ function estimateYears(){
 }
 // Builds a year-to-pixel scale that stretches wherever cards need room, so every card stays on its true year.
 let scale=[];
-function timeline(g,units){
+function timeline(g,units,edges){
   const est=estimateYears(),now=new Date().getFullYear();
   const cards=units.map(u=>{const known=u.members.map(m=>est.get(m)).filter(Boolean),n=g.node(u.id);return {u,n,year:known.length?Math.min(...known):now}}).sort((a,b)=>a.year-b.year||a.n.x-b.n.x);
   const first=Math.floor(Math.min(now,...cards.map(c=>c.year))/10)*10,PX=5,placed=[];
   scale=[[first,0]];
   for(const c of cards){
     const [ly,lp]=scale[scale.length-1];
-    const clear=Math.max(0,...placed.filter(o=>Math.abs(o.n.x-c.n.x)<250).map(o=>o.top+o.n.height+30));
+    const clear=Math.max(0,...placed.filter(o=>Math.abs(o.n.x-c.n.x)<250).map(o=>o.top+o.n.height+30),...placed.filter(o=>edges.some(e=>e.from===o.u.id&&e.to===c.u.id)).map(o=>o.top+o.n.height+40));
     if(c.year>ly)scale.push([c.year,Math.max(lp+(c.year-ly)*PX,clear)]);
     c.top=Math.max(yAt(c.year),clear);c.n.y=c.top+c.n.height/2;placed.push(c);
   }
@@ -125,7 +125,7 @@ function drawAxis(){
 }
 function render(){
   const {g,units,edges,unitOf}=layout();
-  const height=timeline(g,units);
+  const height=timeline(g,units,edges);
   size={w:g.graph().width,h:height}; pos={};
   const paths=edges.map(e=>{
     const a=g.node(e.from),b=g.node(e.to),to=units.find(u=>u.id===e.to);
