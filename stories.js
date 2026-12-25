@@ -23,6 +23,7 @@ const c70=dc("1870 census, Cleveland","M6KG-8XH"), c80=dc("1880 census, Brecksvi
 const w76=dc("1876 marriage of Joseph Fanta and Antonie Smirt","XZ6L-T3X"), w83=dc("1883 marriage of Joseph V. Fanta and Antonia Kovarik","Z8S8-JN2M"), w04=dc("1904 marriage of Charles J. Fanta","Z848-Q7ZM"), d43=dc("Charles J. Fanta death record, 1943","X8SJ-HVX");
 const mb=dc("1877 birth record, Cleveland","XDT6-57S"), cb=dc("1879 birth record, Brecksville","VR9S-5X5");
 const enq={t:"Cincinnati Enquirer, June 2005 (Newspapers.com)",u:"https://www.newspapers.com/newspage/102568625/"}, m40=dc("1940 marriage record, Greenup Co., KY","Q2DX-1GT3"), c30=dc("1930 census, Middletown, OH","X4SD-12C"), c10k=dc("1910 census, Crab Orchard, KY","M263-3T4"), c10o=dc("1910 census, Butler Co., OH","MLZ2-D86"), c20k=dc("1920 census, Crab Orchard, KY","MHGJ-VJH");
+const a50=dc("1850 census, Mercer Co., KY","M65X-L7T"), a60=dc("1860 census, Mercer Co., KY","MZBH-C41"), sd=dc("Kentucky death record, 1911","NS9R-MF8"), sg=dc("Find a Grave index","QVGK-YYJN");
 const add={
 "frank-sr":{story:"Born in Unhošť, the son of František Fanta and Kateřina Kaubek. At about 25 he married Anna, born Šíma, a widow in Rokycany, on May 28, 1811. Their daughter Marie was born there the next February. Beroun baptism records name him as Frank's father; he had died by 1849.",notes:"Confidence that he is Frank's father: very high, about 98%. Name, trade, hometown and wife all match across the 1812 Rokycany and 1849 and 1856 Beroun records. Frank's own birth record has not been found.",sources:[m11,b12,b49,b56]},
 "frantisek-sr":{story:"A burgher of Unhošť, named with Kateřina as the parents of the groom in an 1811 Rokycany marriage entry. An 1824 Unhošť entry calls him a master miller.",notes:"Confidence that he is the younger František's father: very high, about 98%, because the 1811 marriage entry names him. His own birth and marriage have not been found.",sources:[m11]},
@@ -60,6 +61,12 @@ sherry:{story:"Sherrilyn, known as Sherri, was the first of three daughters of R
 // Rutledge line, checked against records on Dec 24, 2026.
 const pen=dc("Civil War pension index card","QJDP-36L6"), h50=dc("1850 census, Claiborne Co., TN","MCDH-MBS"), c1880=dc("1880 census, Bryantsville, KY","MCCV-C7S"), m21=dc("1921 marriage record, Butler Co., OH","ZZBM-9CMM"), c40=dc("1940 census, Wellston, OH","KWF7-PWP"), m65=dc("1865 marriage record, Garrard Co., KY","Q2Q8-1PGV"), kd=dc("Kentucky death record","QVJ5-VBZX");
 const rut={
+"sarah-a":{notes:"Her death record names her father, Charles Asher.",sources:[sd,sg,a50,a60]},
+"charles-asher":{notes:"Confidence that he is Sallie's father: above 95% (her death record and the 1850 census).",sources:[sd,a50]},
+"sarah-asher":{notes:"Confidence that she is Sallie's mother: about 90% (1850 and 1860 censuses, which do not state relationships).",sources:[a50,a60]},
+"benjamin-asher":{notes:"Confidence: about 90% (listed in the same household as Sallie in the 1850 census).",sources:[a50]},
+"james-asher":{notes:"Confidence: about 90% (listed in the same household as Sallie in the 1850 census).",sources:[a50]},
+"elizabeth-asher":{notes:"Confidence: about 90% (listed in the same household as Sallie in the 1850 census).",sources:[a50]},
 "emma":{sources:[m40]},
 "john-f":{notes:"The 1910 and 1920 censuses put his birth about 1898. Your chart showed 1887.",sources:[c10k,c20k]},
 "charlene":{notes:"Confidence: above 95% (named as a sister in Charles Jr.'s obituary).",sources:[chuck]},

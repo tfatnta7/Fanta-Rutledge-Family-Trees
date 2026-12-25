@@ -35,7 +35,7 @@ const rows = [
 ["gail","Gail Constance Baldwin","F","1939","2014",{spouse:"wayne",parents:["david","esther"],flag:"The chart's lines are ambiguous. The Baldwins are shown here as Gail's parents; please confirm."}],
 ["ronald","Ronald C. Fanta","F","1942","2015",{parents:["irwin","vera"],flag:"The chart calls him a great-uncle but draws no parent line. Shown as Wayne's brother; please confirm."}],
 ["john-r","John R. Rutledge","R","1842","1879",{married:"Apr 6, 1865, Garrard Co., KY"}],
-["sarah-a","Sarah M. Asher","R","1841","1911",{spouse:"john-r"}],
+["sarah-a","Sarah M. 'Sallie' Asher","R","Mar 1841","Feb 11, 1911",{place:"Kentucky (buried Mount Olivet, Garrard Co.)",spouse:"john-r",parents:["charles-asher","sarah-asher"]}],
 ["c-anderson","Charles Anderson Rutledge","R","1875","1957",{married:"Feb 28, 1895, Garrard Co., KY",parents:["john-r","sarah-a"]}],
 ["millie","Millie A. Stuart","R","1877","Deceased",{married:"Feb 28, 1895, Garrard Co., KY",spouse:"c-anderson"}],
 ["wm-lowe","William Lowe Rutledge","R","1878","1970",{parents:["john-r","sarah-a"]}],
@@ -100,6 +100,11 @@ const rows = [
 ["millard", "Millard Calvin Rutledge", "R", "c. 1924", "Deceased",{parents:["c-anderson", "bertha"]}],
 ["lugenia", "Lugenia Rutledge", "R", "c. 1870", "Deceased",{parents:["john-r", "sarah-a"]}],
 ["thomas-1872", "Thomas Rutledge", "R", "c. 1872", "Deceased",{parents:["john-r", "sarah-a"]}],
+["charles-asher", "Charles Asher", "R", "c. 1809", "Deceased",{place:"Born in Virginia"}],
+["sarah-asher", "Sarah Asher", "R", "c. 1810", "Deceased",{place:"Born in Kentucky",spouse:"charles-asher"}],
+["benjamin-asher", "Benjamin Asher", "R", "c. 1830", "Deceased",{parents:["charles-asher", "sarah-asher"]}],
+["james-asher", "James Asher", "R", "c. 1833", "Deceased",{parents:["charles-asher", "sarah-asher"]}],
+["elizabeth-asher", "Elizabeth Asher", "R", "c. 1837", "Deceased",{parents:["charles-asher", "sarah-asher"]}],
 ];
 window.FAMILY = rows.map(([id,name,line,born,died,x])=>({id,name,line,born,died,place:"",married:"",job:"",notes:"",photo:"",flag:"",spouse:"",parents:[],unverified:false,...x}));
 })();
