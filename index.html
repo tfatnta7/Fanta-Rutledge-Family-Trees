@@ -7,8 +7,7 @@
 <title>Fanta &amp; Rutledge Family Tree</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-:root{--bg:#0f1420;--panel:#171e2e;--card:#1d2538;--line:#2c3750;--text:#eef2fa;--muted:#98a5bf;--f:#5b9dff;--r:#34d399;--b:#c084fc;--bw:#fb923c;--s:#f472b6;--warn:#fbbf24}
-@media (prefers-color-scheme:light){:root{--bg:#f4f6fb;--panel:#fff;--card:#fff;--line:#d5dceb;--text:#141b2d;--muted:#5b6782;--f:#2563eb;--r:#047857;--b:#7e22ce;--bw:#c2410c;--s:#be185d;--warn:#92600a}}
+:root{color-scheme:light;--bg:#fbfcfe;--panel:#fff;--card:#fff;--line:#dde3f0;--text:#141b2d;--muted:#56627c;--f:#2563eb;--r:#047857;--b:#7e22ce;--bw:#c2410c;--s:#be185d;--warn:#8a5a00}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body{display:flex;flex-direction:column;overflow:hidden}
@@ -17,7 +16,7 @@ h1{font-size:17px;margin:0 auto 0 0}
 button,input,select,textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px}
 button{cursor:pointer}button:hover{border-color:var(--f)}
 button.on{background:var(--f);border-color:var(--f);color:#fff}
-#stage{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:grab;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:24px 24px}
+#stage{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:grab}
 #stage.drag{cursor:grabbing}
 #world{position:absolute;left:0;top:0;transform-origin:0 0}
 #world svg{position:absolute;left:0;top:0;overflow:visible}
@@ -63,7 +62,7 @@ dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:3
 .tick{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
 .tick span{position:absolute;left:8px;top:-9px;padding:0 7px;border-radius:8px;background:var(--panel);font-size:11px;font-weight:600;color:var(--muted)}
 .move{position:absolute;left:0;right:0;background:color-mix(in srgb,var(--warn) 16%,transparent);border-top:2px dashed var(--warn)}
-.move span{position:absolute;z-index:2;right:8px;top:2px;padding:0 7px;border-radius:8px;background:var(--panel);font-size:11px;font-weight:600;color:var(--warn);white-space:nowrap}
+.move span{position:absolute;right:8px;top:2px;padding:0 7px;border-radius:8px;background:var(--panel);font-size:11px;font-weight:600;color:var(--warn);white-space:nowrap}
 .ship{color:var(--warn);white-space:nowrap}
 #dock{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));max-height:60%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 18px;box-shadow:0 16px 48px #0006;z-index:1002;cursor:auto}
 #dock h3{margin:0 36px 8px 0;font-size:16px}#dock p{margin:6px 0 10px}#dock label{font-size:12px;color:var(--muted);min-width:0}#dock select{display:block;width:100%;margin-top:3px}
@@ -72,13 +71,23 @@ dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:3
 .q{border-top:1px solid var(--line);padding:12px 0 4px}.q .d{margin:3px 0 7px}
 @media (max-width:700px){header{gap:6px;padding:8px}header h1{width:100%;font-size:15px}header button,header input{padding:5px 9px;font-size:12px}#search{flex:1;min-width:120px}#hint,#backup{display:none}}
 .tick.today{border-color:var(--warn)}.tick.today span{color:var(--warn)}
+#imm{position:absolute;inset:0;overflow:auto;touch-action:pan-y;cursor:auto;padding:18px 16px 32px}
+.wrap{max-width:1500px;margin:0 auto}.wrap h2{margin:0}.wrap>.d{font-size:13px;margin:4px 0 14px}
+.stories{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.stories article{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:14px 16px;box-shadow:0 6px 18px #1020400f}
+.stories h3{margin:0 0 6px;color:var(--c);font-size:12px;text-transform:uppercase;letter-spacing:.08em}.route{font-size:17px;line-height:1.3}.route span{color:var(--c)}
+.stories .d{font-size:12px}
+.key{background:#fff;border:1px solid #dde3f0;border-radius:12px;padding:8px 10px;font-size:11px;color:#141b2d;max-width:270px;box-shadow:0 4px 14px #0002}
+.key span{display:inline-block;margin-right:8px;white-space:nowrap}.key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}.key div{margin:4px 0;color:#56627c}.key button{font-size:11px;padding:3px 8px}
+path.flow{stroke-dasharray:9 7;animation:flow 1.6s linear infinite}@keyframes flow{to{stroke-dashoffset:-32}}
+@media (prefers-reduced-motion:reduce){path.flow{animation:none}}
 </style>
 </head>
 <body>
 <header>
   <h1>Fanta &amp; Rutledge Family Tree</h1>
   <button id="tour">▶ Start here</button>
-  <span><button id="vtree" class="on">Tree</button> <button id="vmap">Map</button></span>
+  <span><button id="vtree" class="on">Tree</button> <button id="vmap">Map</button> <button id="vimm">Immigration</button></span>
   <input id="search" type="search" list="names" placeholder="Find a relative…" aria-label="Find a relative"><datalist id="names"></datalist>
   <span><button data-line="" class="on">Overview</button> <button data-line="F">Fanta</button> <button data-line="R">Rutledge</button> <button data-line="BW">Baldwin</button> <button data-line="S">Swanson</button></span>
   <button id="moves">⛵ Migration</button>
@@ -94,6 +103,7 @@ dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:3
   <div id="hint">Drag to move, scroll or pinch to zoom, and select anyone to trace their line. Each card sits at its birth year. ⚠ marks details to verify.</div>
   <div id="zoom"><button id="zin" aria-label="Zoom in">＋</button><button id="zout" aria-label="Zoom out">－</button><button id="fit">Fit all</button><button id="old">Oldest</button></div>
   <div id="map" hidden></div>
+  <div id="imm" hidden></div>
   <aside id="panel" hidden></aside>
   <section id="dock" hidden></section>
 </main>
@@ -116,10 +126,11 @@ dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:3
 <dialog id="viewer"><img id="shotimg" alt=""><p id="shottext" class="d"></p>
   <button id="shotprev">‹ Previous</button> <button id="shotnext">Next ›</button> <button id="shotdel">Delete</button> <button id="shotclose" class="on">Close</button></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dagre/0.8.5/dagre.min.js"></script>
-<script src="data.js?v=12"></script>
-<script src="stories.js?v=14"></script>
+<script src="data.js?v=13"></script>
+<script src="stories.js?v=15"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="places.js?v=1"></script>
 <script src="config.js"></script>
-<script src="app.js?v=16"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>

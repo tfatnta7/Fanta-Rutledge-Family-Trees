@@ -151,5 +151,16 @@ more("eslie-t",{job:"Motor mechanic for the state highway (1930)",story:"Born in
 more("mattie-t",{story:"In 1940 she was heading the household in Abilene, with daughters including Billie Joe.",notes:"Her maiden name, Pearce, comes from daughter Eslie Jeanne's birth record."},[t30,t40,tb]);
 for(const id of ["naomi-t","joyce-t","marye-t","zina-t"])more(id,{notes:"Listed as a daughter of Eslie and Mattie in the 1930 census."},[t30]);
 more("eslie-jeanne",{notes:"Her birth record names Eslie Taylor and Mattie Elizabeth Pearce."},[t30,tb]);
+// Immigrant ancestors, added Dec 25, 2026.
+const g10=an("1910 census, Gertie Lange",7884,105423531), s10=an("1910 census, Selma Radtke",7884,105423526), o30=an("1930 census, Otto Sandvik",6224,84027032), m30=an("1930 census, Mina Sandvik",6224,84027050);
+more("selma-l",{story:"Born in Germany. She came to America in 1885 and was living in Chicago by 1900. The 1910 census records her native language as German and says she had nine children.",notes:"Confidence that she is Gertrude's mother: about 95% (the 1900 and 1910 censuses show Gertrude with her, and brother Richard appears in Gertrude's 1930 home). Gertrude's father has not been identified."},[g10,s10,w30]);
+more("gertrude-s",{notes:"Confidence that Selma Lange is her mother: about 95%."},[g10,s10]);
+more("richard-l",{notes:"Gertrude's brother. The 1910 and 1930 censuses list him with her."},[g10,w30]);
+more("walter-s",{notes:"The 1930 census says both of his parents were born in Sweden."});
+more("otto",{notes:"The 1930 census says both of his parents were born in Norway. Their names have not been found."},[o30]);
+more("mina",{notes:"The 1930 census says her father was born in Norway and her mother in Wisconsin."},[m30]);
+moves["selma-l"]="The censuses say she came from Germany in 1885. No ship record or home town has been found yet.";
+moves.otto="Otto was born in Illinois in 1885 to parents born in Norway. Their names and arrival date have not been found.";
+moves.mina="Mina was born in Wisconsin to a Norwegian-born father. His name and arrival date have not been found.";
 FAMILY.forEach(p=>Object.assign(p,{story:"",sources:[]},add[p.id]||{},{migration:moves[p.id]||""}));
 })();

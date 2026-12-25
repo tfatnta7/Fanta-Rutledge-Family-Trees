@@ -56,7 +56,7 @@ function layout(){
     members.forEach(m=>unitOf[m]=u); units.push(u); u.strips=strips(u);
   }
   const g=new dagre.graphlib.Graph({multigraph:true});
-  g.setGraph({rankdir:"TB",nodesep:28,ranksep:80,marginx:40,marginy:40});
+  g.setGraph({rankdir:"TB",nodesep:18,ranksep:64,marginx:40,marginy:40});
   g.setDefaultEdgeLabel(()=>({}));
   units.forEach(u=>g.setNode(u.id,{width:230,height:58*u.members.length+STRIP*Object.keys(u.strips).length+2}));
   const edges=[];
@@ -89,11 +89,11 @@ let scale=[];
 function timeline(g,units,edges){
   const est=estimateYears(),now=new Date().getFullYear();
   const cards=units.map(u=>{const known=u.members.map(m=>est.get(m)).filter(Boolean),n=g.node(u.id);return {u,n,year:known.length?Math.min(...known):now}}).sort((a,b)=>a.year-b.year||a.n.x-b.n.x);
-  const first=Math.floor(Math.min(now,...cards.map(c=>c.year))/10)*10,PX=5,placed=[];
+  const first=Math.floor(Math.min(now,...cards.map(c=>c.year))/10)*10,PX=3.4,placed=[];
   scale=[[first,0]];
   for(const c of cards){
     const [ly,lp]=scale[scale.length-1];
-    const clear=Math.max(0,...placed.filter(o=>Math.abs(o.n.x-c.n.x)<250).map(o=>o.top+o.n.height+30),...placed.filter(o=>edges.some(e=>e.from===o.u.id&&e.to===c.u.id)).map(o=>o.top+o.n.height+40));
+    const clear=Math.max(0,...placed.filter(o=>Math.abs(o.n.x-c.n.x)<240).map(o=>o.top+o.n.height+30),...placed.filter(o=>edges.some(e=>e.from===o.u.id&&e.to===c.u.id)).map(o=>o.top+o.n.height+40));
     if(c.year>ly)scale.push([c.year,Math.max(lp+(c.year-ly)*PX,clear)]);
     c.top=Math.max(yAt(c.year),clear);c.n.y=c.top+c.n.height/2;placed.push(c);
   }
@@ -148,10 +148,19 @@ function setPage(line){
   $("#hint").textContent=line?`The ${name} family: relatives, their partners and their descendants. Tap Overview for everyone.`:HINT;
   render();
 }
-function openPage(line){closeDock();selected=null;spot=null;panel.hidden=true;migrants=false;$("#moves").classList.remove("on");view_("tree");setPage(line);fit()}
+function openPage(line){closeDock();selected=null;spot=null;panel.hidden=true;migrants=false;$("#moves").classList.remove("on");view_("tree");setPage(line);home()}
+// The opening view fills the screen at a readable size; drag to see the rest, or press Fit all.
+function home(){
+  const W=stage.clientWidth,H=stage.clientHeight,top=lineFilter&&innerWidth>=700?70:36;
+  const k=Math.min(.9,Math.max(W/size.w,(H-top)/size.h,innerWidth<700?.55:.5));
+  const me=pos[lineFilter?"":"tanner"], mid=me?me.x:size.w/2;
+  const x=size.w*k<=W?(W-size.w*k)/2:Math.min(0,Math.max(W-size.w*k,W/2-mid*k));
+  const y=size.h*k<=H-top?top+(H-top-size.h*k)/2:lineFilter?top:H-size.h*k;
+  view={k,x,y};apply();
+}
 // Someone who isn't on this family page is shown on the overview.
 function reveal(ids){if(lineFilter&&(ids||[]).some(i=>people.has(i)&&!pos[i]))setPage("")}
-addEventListener("popstate",()=>{if(fromHash()!==lineFilter)openPage(fromHash())});
+addEventListener("popstate",()=>{if(location.hash==="#immigration")view_("imm");else if(fromHash()!==lineFilter||!$("#imm").hidden)openPage(fromHash())});
 function draw(){
   const {g,units,edges,unitOf}=layout();
   const height=timeline(g,units,edges);
@@ -265,8 +274,8 @@ $("#shotdel").onclick=async()=>{
   try{await fb.removePhoto(s.id);$("#viewer").close()}catch(err){alert("Not deleted: "+err.message)}
 };
 // Used only to word relationships (grandmother rather than grandparent). Anyone not listed gets the neutral word.
-const MEN=new Set("eslie-t walter-s clarence-s carl-s sebre sd-baldwin otto bruce harvey-sandvik roy-sandvik robert-sandvik frantisek-sr matej frank-sr spirek frank1 joseph frank-1863 charley chester frank2 irwin david wayne ronald john-r c-anderson wm-lowe john-f wm-arthur ancil charles-sr charles-jr kip dan keith brad chad tanner austin-r austin-rut matthew anton-j simon-fouts albert-hall claude wm-black raymond millard thomas-1872 roland alvin jack charles-asher benjamin-asher james-asher".split(" "));
-const WOMEN=new Set("mattie-t naomi-t joyce-t marye-t zina-t eslie-jeanne gertrude-s alice-s edna-s lillian-s rosylen-s merle ethel lois-baldwin sara-l jessie-baldwin louise-baldwin florence-baldwin mina katerina-k marie-t anna-sima marie-1812 katerina anna-s antonie-s catharine christina antonie mary-1877 anna-j mary mary-h barbara-p vera esther gail sarah-a millie sarah-r alma emma sherry amie kaaren kelly kylee taylor annabelle corinne charlene margaret billie connie lessie carolyn pearl clara lillian mary-black ruby bertha lois lugenia sarah-asher elizabeth-asher lillian-j stone-fouts".split(" "));
+const MEN=new Set("richard-l eslie-t walter-s clarence-s carl-s sebre sd-baldwin otto bruce harvey-sandvik roy-sandvik robert-sandvik frantisek-sr matej frank-sr spirek frank1 joseph frank-1863 charley chester frank2 irwin david wayne ronald john-r c-anderson wm-lowe john-f wm-arthur ancil charles-sr charles-jr kip dan keith brad chad tanner austin-r austin-rut matthew anton-j simon-fouts albert-hall claude wm-black raymond millard thomas-1872 roland alvin jack charles-asher benjamin-asher james-asher".split(" "));
+const WOMEN=new Set("selma-l mattie-t naomi-t joyce-t marye-t zina-t eslie-jeanne gertrude-s alice-s edna-s lillian-s rosylen-s merle ethel lois-baldwin sara-l jessie-baldwin louise-baldwin florence-baldwin mina katerina-k marie-t anna-sima marie-1812 katerina anna-s antonie-s catharine christina antonie mary-1877 anna-j mary mary-h barbara-p vera esther gail sarah-a millie sarah-r alma emma sherry amie kaaren kelly kylee taylor annabelle corinne charlene margaret billie connie lessie carolyn pearl clara lillian mary-black ruby bertha lois lugenia sarah-asher elizabeth-asher lillian-j stone-fouts".split(" "));
 const word=(id,m,f,n)=>MEN.has(id)?m:WOMEN.has(id)?f:n;
 const ordinal=n=>n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
 const great=n=>n<=0?"":n===1?"great-":ordinal(n)+" great-";
@@ -411,7 +420,7 @@ function fit(ids,reserve=56){
   view={k,x:(stage.clientWidth-(x0+x1)*k)/2,y:top+(h-(y0+y1)*k)/2};apply();
 }
 const pointers=new Map();let moved=0;
-stage.addEventListener("pointerdown",e=>{if(e.target.closest("aside,#zoom,#map,#dock"))return;pointers.set(e.pointerId,e);moved=0});
+stage.addEventListener("pointerdown",e=>{if(e.target.closest("aside,#zoom,#map,#dock,#imm"))return;pointers.set(e.pointerId,e);moved=0});
 addEventListener("pointermove",e=>{
   const old=pointers.get(e.pointerId);if(!old)return;
   const other=[...pointers.values()].find(p=>p.pointerId!==e.pointerId);
@@ -421,7 +430,7 @@ addEventListener("pointermove",e=>{
   pointers.set(e.pointerId,e);
 });
 ["pointerup","pointercancel"].forEach(t=>addEventListener(t,e=>{pointers.delete(e.pointerId);stage.classList.remove("drag")}));
-stage.addEventListener("wheel",e=>{if(e.target.closest("aside,#map,#dock"))return;e.preventDefault();const r=stage.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+stage.addEventListener("wheel",e=>{if(e.target.closest("aside,#map,#dock,#imm"))return;e.preventDefault();const r=stage.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 world.addEventListener("click",e=>{const b=e.target.closest(".p");if(b&&moved<8)choose(b.dataset.id)});
 panel.addEventListener("click",e=>{
   const go=e.target.closest("[data-go]");
@@ -443,7 +452,7 @@ document.querySelectorAll("header [data-line]").forEach(b=>b.onclick=()=>{
 $("#moves").onclick=()=>{
   closeDock();
   migrants=!migrants;selected=null;panel.hidden=true;$("#moves").classList.toggle("on",migrants);view_("tree");
-  $("#hint").textContent=migrants?"Highlighted: relatives who came to America. The Fantas crossed from Bohemia about 1865–70, and Alice Swanson came from Sweden in 1880. Select anyone to read their journey.":HINT;
+  $("#hint").textContent=migrants?"Highlighted: relatives who came to America. The Fantas came from Bohemia about 1865–70, Alice Swanson from Sweden in 1880 and Selma Lange from Germany in 1885. Select anyone to read their journey.":HINT;
   paint();if(migrants)fit([...people.values()].filter(p=>p.arrived).map(p=>p.id));else fit();
 };
 $("#relate").onclick=()=>{
@@ -540,30 +549,70 @@ async function locate(place){
 }
 // Only people who have died (or were born before 1920) are mapped.
 const mappable=p=>p.died||(+(String(p.born).match(/\d{4}/)||[])[0]<1920);
+const COL={F:"#2563eb",R:"#047857",BW:"#c2410c",S:"#be185d",B:"#7e22ce"};
+// A route drawn as an arch: a curve that bows north of the straight line.
+function arch([la1,lo1],[la2,lo2],lift){
+  const dx=lo2-lo1,dy=la2-la1,d=Math.hypot(dx,dy)||1;let nx=-dy/d,ny=dx/d;if(ny<0){nx=-nx;ny=-ny}
+  const cx=(lo1+lo2)/2+nx*d*lift,cy=(la1+la2)/2+ny*d*lift;
+  return Array.from({length:61},(_,i)=>{const t=i/60,u=1-t;return [u*u*la1+2*u*t*cy+t*t*la2,u*u*lo1+2*u*t*cx+t*t*lo2]});
+}
+const US=[[29,-101],[45,-76]];
 function drawMap(){
-  if(!map){map=L.map("map",{worldCopyJump:true});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);pins=L.layerGroup().addTo(map);map.setView([45,-35],3)}
-  pins.clearLayers();const spots=new Map();
-  for(const p of people.values()){
-    if(!mappable(p))continue;
-    const where=p.place||p.married, at=p.place&&typeof p.lat==="number"?[p.lat,p.lng]:known(p.place)||known(p.married);
-    if(!at)continue;const k=at.join();
-    if(!spots.has(k))spots.set(k,{at,list:[]});spots.get(k).list.push({p,where:p.place?where:"Married: "+where});
+  if(!map){
+    map=L.map("map",{worldCopyJump:true,zoomSnap:.25});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);pins=L.layerGroup().addTo(map);
+    const key=L.control({position:"bottomleft"});
+    key.onAdd=()=>{const el=L.DomUtil.create("div","key");el.innerHTML=["F Fanta","R Rutledge","BW Baldwin","S Swanson"].map(t=>{const [l,n]=t.split(" ");return `<span><i style="background:${COL[l]}"></i>${n}</span>`}).join("")+`<div>Dashed: came to America · Solid: moved within the US</div><button data-zoom="all">Everywhere</button> <button data-zoom="us">United States</button>`;
+      L.DomEvent.disableClickPropagation(el);el.onclick=e=>{const z=e.target.dataset.zoom;if(z)frame(z==="us"?US:null)};return el};
+    key.addTo(map);map.setView([45,-35],3);
   }
-  for(const {at,list} of spots.values()){
+  pins.clearLayers();
+  for(const [line,from,to,text,sea] of ROUTES){
+    const pts=arch(from,to,sea?.22:.3);
+    L.polyline(pts,{color:COL[line],weight:sea?3:2.5,opacity:.9,className:sea?"flow":""}).addTo(pins).bindTooltip(text,{sticky:true}).bindPopup(text);
+    L.circleMarker(to,{radius:4,color:COL[line],fillOpacity:1,interactive:false}).addTo(pins);
+  }
+  const spots=new Map(),listed=new Set();
+  const add=(at,name,id,what)=>{const k=at.join();if(!spots.has(k))spots.set(k,{at,name,list:[],note:""});if(id){const p=people.get(id);if(p&&mappable(p)){spots.get(k).list.push({p,what});listed.add(id)}}return spots.get(k)};
+  for(const [name,lat,lng,who,note] of PLACES){const s=add([lat,lng],name);if(note)s.note=note;who.forEach(([id,what])=>add([lat,lng],name,id,what))}
+  // Places that relatives have typed in themselves.
+  for(const p of people.values())if(!listed.has(p.id)&&mappable(p)&&p.place&&typeof p.lat==="number")add([p.lat,p.lng],p.place,p.id,p.place);
+  for(const {at,name,list,note} of spots.values()){
+    if(!list.length&&!note)continue;
     const box=document.createElement("div");box.style.cssText="max-height:220px;overflow:auto";
-    for(const {p,where} of list){const b=document.createElement("button");b.textContent=p.name;b.style.cssText="display:block;margin:4px 0;color:#141b2d;background:#fff;border-color:#d5dceb";b.onclick=()=>{view_("tree");show(p.id);center(p.id)};const d=document.createElement("small");d.textContent=where;box.append(b,d)}
-    L.circleMarker(at,{radius:8+Math.min(10,list.length),color:list[0].p.line==="R"?"#047857":"#2563eb",fillOpacity:.6}).addTo(pins).bindPopup(box).bindTooltip(String(list.length));
+    const h=document.createElement("strong");h.textContent=name;box.append(h);
+    if(note){const n=document.createElement("div");n.textContent=note;box.append(n)}
+    for(const {p,what} of list){const b=document.createElement("button");b.textContent=p.name;b.style.cssText="display:block;margin:6px 0 0;padding:3px 9px";b.onclick=()=>{view_("tree");choose(p.id);center(p.id)};const d=document.createElement("small");d.textContent=what;box.append(b,d)}
+    const c=COL[list[0]?.p.line]||COL.BW;
+    L.circleMarker(at,{radius:6+Math.min(9,list.length*.8),color:c,weight:2,fillColor:c,fillOpacity:.45}).addTo(pins).bindPopup(box).bindTooltip(`${name}${list.length?` · ${list.length}`:""}`);
   }
-  L.polyline([[49.964,14.072],[41.499,-81.694]],{color:"#b45309",dashArray:"8 8"}).addTo(pins).bindTooltip("Fanta family: Bohemia to Cleveland, c. 1865–70",{sticky:true});
-  if(spots.size)map.fitBounds([...spots.values()].map(s=>s.at),{padding:[50,50]});
+  frame(mapFocus);mapFocus=null;
 }
+let mapFocus=null;
+function frame(b){setTimeout(()=>{map.invalidateSize();map.fitBounds(b||[[28,-101],[63,17]],{padding:[30,30]})},0)}
+function drawStories(){
+  $("#imm").innerHTML=`<div class="wrap"><h2>Coming to America</h2><p class="d">What the records show for each family. Anything not found yet is listed as open.</p><div class="stories">`+STORIES.map((s,i)=>`<article data-l="${s.line}">
+    <h3>${esc(s.family)} family</h3><div class="route"><b>${esc(s.from)}</b> <span>→</span> <b>${esc(s.to)}</b></div><div class="d">${esc(s.when)}</div>
+    ${s.text.map(t=>`<p>${esc(t)}</p>`).join("")}
+    <p class="d"><b>How sure:</b> ${esc(s.sure)}<br><b>Still open:</b> ${esc(s.open)}</p>
+    <div>${s.who.filter(id=>people.has(id)).map(id=>`<button class="chip" data-person="${id}">${esc(people.get(id).name)}</button>`).join("")}</div>
+    ${s.line==="R"?"":`<button class="on" data-route="${i}">See the route on the map</button>`}</article>`).join("")+"</div></div>";
+}
+$("#imm").addEventListener("click",e=>{
+  const p=e.target.closest("[data-person]"),r=e.target.closest("[data-route]");
+  if(p){openPage("");choose(p.dataset.person);center(p.dataset.person)}
+  else if(r){const line=STORIES[r.dataset.route].line;mapFocus=ROUTES.filter(x=>x[0]===line&&x[4]).flatMap(x=>arch(x[1],x[2],.22));view_("map")}
+});
 function view_(v){
-  const m=v==="map";
+  const m=v==="map",imm=v==="imm",tree=!m&&!imm;
   if(m&&!window.L){$("#hint").textContent="The map couldn't load. Check your connection and reload.";$("#hint").hidden=false;return}
-  $("#map").hidden=!m;world.hidden=m;$("#axis").hidden=m;$("#zoom").hidden=m;$("#hint").hidden=m;$("#vmap").classList.toggle("on",m);$("#vtree").classList.toggle("on",!m);
-  if(m){selected=null;panel.hidden=true;paint();drawMap();setTimeout(()=>map.invalidateSize(),0)}
+  $("#map").hidden=!m;$("#imm").hidden=!imm;world.hidden=!tree;$("#axis").hidden=!tree;$("#zoom").hidden=!tree;$("#hint").hidden=!tree;
+  $("#vmap").classList.toggle("on",m);$("#vtree").classList.toggle("on",tree);$("#vimm").classList.toggle("on",imm);
+  if(imm){if(location.hash!=="#immigration")history.pushState(null,"","#immigration");drawStories()}
+  else if(location.hash==="#immigration")history.replaceState(null,"",lineFilter?"#"+PAGES[lineFilter]:location.pathname+location.search);
+  if(!tree){selected=null;panel.hidden=true;paint()}
+  if(m)drawMap();
 }
-$("#vmap").onclick=()=>{closeDock();view_("map")};$("#vtree").onclick=()=>view_("tree");
+$("#vmap").onclick=()=>{closeDock();view_("map")};$("#vtree").onclick=()=>view_("tree");$("#vimm").onclick=()=>{closeDock();view_("imm")};
 
 async function connect(){
   const btn=$("#auth");
@@ -588,7 +637,7 @@ async function connect(){
   btn.onclick=()=>auth.currentUser?Au.signOut(auth):Au.signInWithPopup(auth,new Au.GoogleAuthProvider()).catch(e=>$("#hint").textContent="Sign-in failed: "+e.message);
 }
 build();
-if(fromHash())openPage(fromHash());else{render();if(innerWidth<700)center("tanner",.7);else fit()}
+if(location.hash==="#immigration"){render();home();view_("imm")}else if(fromHash())openPage(fromHash());else{render();home()}
 addEventListener("resize",drawAxis);
 connect().catch(()=>$("#hint").textContent="Editing service couldn't be reached. The tree is still viewable.");
 })();
