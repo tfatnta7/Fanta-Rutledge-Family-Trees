@@ -42,7 +42,7 @@ function strips(u){
   u.members=[hub,...rest];
   rest.forEach((id,i)=>{
     const kids=childrenOf(hub).filter(c=>parentsOf(c).includes(id)).sort((a,b)=>(yearOf(people.get(a).born)||9999)-(yearOf(people.get(b).born)||9999)).map(firstName);
-    out[id]=`${["1st","2nd","3rd"][i]||i+1+"th"} marriage${wed(id)<9999?" "+wed(id):""}${kids.length?`: ${kids.join(", ")}`:""}`;
+    out[id]=`${["1st","2nd","3rd"][i]||i+1+"th"} marriage${wed(id)<9999?" "+wed(id):""}${kids.length>3?`: ${kids.length} children`:kids.length?`: ${kids.join(", ")}`:""}`;
   });
   return out;
 }

@@ -22,6 +22,7 @@ const m08=rk("marriage register, 1808","21","0110-o",30067905), m11=rk("marriage
 const c70=dc("1870 census, Cleveland","M6KG-8XH"), c80=dc("1880 census, Brecksville","M8MS-HDD"), c00=dc("1900 census, Cleveland","MMZH-TPQ"), c10=dc("1910 census, Cleveland","MLDD-GWC");
 const w76=dc("1876 marriage of Joseph Fanta and Antonie Smirt","XZ6L-T3X"), w83=dc("1883 marriage of Joseph V. Fanta and Antonia Kovarik","Z8S8-JN2M"), w04=dc("1904 marriage of Charles J. Fanta","Z848-Q7ZM"), d43=dc("Charles J. Fanta death record, 1943","X8SJ-HVX");
 const mb=dc("1877 birth record, Cleveland","XDT6-57S"), cb=dc("1879 birth record, Brecksville","VR9S-5X5");
+const enq={t:"Cincinnati Enquirer, June 2005 (Newspapers.com)",u:"https://www.newspapers.com/newspage/102568625/"}, m40=dc("1940 marriage record, Greenup Co., KY","Q2DX-1GT3"), c30=dc("1930 census, Middletown, OH","X4SD-12C"), c10k=dc("1910 census, Crab Orchard, KY","M263-3T4"), c10o=dc("1910 census, Butler Co., OH","MLZ2-D86"), c20k=dc("1920 census, Crab Orchard, KY","MHGJ-VJH");
 const add={
 "frank-sr":{story:"Born in Unhošť, the son of František Fanta and Kateřina Kaubek. At about 25 he married Anna, born Šíma, a widow in Rokycany, on May 28, 1811. Their daughter Marie was born there the next February. Beroun baptism records name him as Frank's father; he had died by 1849.",notes:"Confidence that he is Frank's father: very high, about 98%. Name, trade, hometown and wife all match across the 1812 Rokycany and 1849 and 1856 Beroun records. Frank's own birth record has not been found.",sources:[m11,b12,b49,b56]},
 "frantisek-sr":{story:"A burgher of Unhošť, named with Kateřina as the parents of the groom in an 1811 Rokycany marriage entry. An 1824 Unhošť entry calls him a master miller.",notes:"Confidence that he is the younger František's father: very high, about 98%, because the 1811 marriage entry names him. His own birth and marriage have not been found.",sources:[m11]},
@@ -49,16 +50,44 @@ irwin:{story:"He married Vera Wuebker of Bay Village in 1936.",sources:[bay,wt],
 vera:{job:"Worked in the Bay High School guidance counselor's office",story:"Vera Anna Wuebker was in the first senior class to graduate in Bay Village, in 1927. Her father, Ernest Wuebker, was West Dover's first rural postman. She married Herb (Irwin) Fanta in 1936.",sources:[bay]},
 ronald:{place:"Westlake, OH",story:"His 2015 obituary names him as the son of Irwin and Vera and the brother of Dr. Wayne Fanta. He was 72.",sources:[ron],flag:""},
 wayne:{born:"Jan 13, 1939",died:"Dec 28, 2017",job:"Inventor on Procter & Gamble patents",story:"Wayne I. Fanta of Colerain Township, near Cincinnati, is named as inventor on Procter & Gamble patents for insecticide compounds from the 1970s, one of them shared with Joel I. Shulman. The match to this Wayne rests on his name and the Cincinnati area. His obituary remembers him as a father of three and a grandfather of 15.",sources:[pat,pat2,way,ron,wt],flag:"Your chart says born 1933. His obituary and WikiTree both say January 13, 1939, which also fits his parents' 1936 marriage."},
-"charles-sr":{born:"May 17, 1923",died:"Jan 27, 2009",place:"Died in Fairfield, OH",story:"His services were held at Arlington Memorial Gardens Chapel.",sources:[csr,anc],flag:"With a birth date of May 17, 1923, he would have been 16 at the March 1940 marriage. Please check the marriage date."},
+"charles-sr":{born:"May 17, 1923",died:"Jan 27, 2009",place:"Died in Fairfield, OH",story:"His services were held at Arlington Memorial Gardens Chapel.",sources:[csr,anc]},
 alma:{sources:[anc],flag:"A record index spells her name Alma Alberta Black. Your chart says Alma Roberta Black. Please check."},
-"c-anderson":{sources:[fgc],flag:"Find a Grave also records a later marriage to Bertha Isabel Oaks on Apr 20, 1911, in Lincoln County, KY, with children. It is not on your chart."},
+"c-anderson":{sources:[fgc]},
 "charles-jr":{born:"May 16, 1946",died:"Oct 24, 2016",place:"Born in Cincinnati, OH",story:"Chuck was a U.S. Army veteran and retired Cincinnati police officer. A friend wrote in his guest book that the two were hired as police cadets together in September 1964, and served together in the 311th Field Hospital and in Vietnam.",sources:[chuck]},
 "anna-j":{story:"Born in Cleveland to Anton Jedlicka and Lillian Burda. She married Charles Fanta on May 2, 1904.",notes:"Confidence: very high, about 98%, from the 1904 marriage record.",sources:[w04]},
-sherry:{died:"2005",story:"Listed as Sherilyn (née Swanson) in her husband's obituary.",sources:[chuck]}
+sherry:{story:"Sherrilyn, known as Sherri, was the first of three daughters of Roland and Billie Swanson. She died of cancer in 2005.",sources:[enq,chuck]}
 };
 // Rutledge line, checked against records on Dec 24, 2026.
 const pen=dc("Civil War pension index card","QJDP-36L6"), h50=dc("1850 census, Claiborne Co., TN","MCDH-MBS"), c1880=dc("1880 census, Bryantsville, KY","MCCV-C7S"), m21=dc("1921 marriage record, Butler Co., OH","ZZBM-9CMM"), c40=dc("1940 census, Wellston, OH","KWF7-PWP"), m65=dc("1865 marriage record, Garrard Co., KY","Q2Q8-1PGV"), kd=dc("Kentucky death record","QVJ5-VBZX");
 const rut={
+"emma":{sources:[m40]},
+"john-f":{notes:"The 1910 and 1920 censuses put his birth about 1898. Your chart showed 1887.",sources:[c10k,c20k]},
+"charlene":{notes:"Confidence: above 95% (named as a sister in Charles Jr.'s obituary).",sources:[chuck]},
+"margaret":{notes:"Confidence: above 95% (named as a sister in Charles Jr.'s obituary).",sources:[chuck]},
+"roland":{notes:"Confidence: above 95% (Sherri's 2005 newspaper notice).",sources:[enq]},
+"billie":{notes:"Confidence: above 95% (Sherri's 2005 newspaper notice).",sources:[enq]},
+"jan":{notes:"Confidence: above 95% (Sherri's 2005 newspaper notice).",sources:[enq]},
+"kris":{notes:"Confidence: above 95% (Sherri's 2005 newspaper notice).",sources:[enq]},
+"alvin":{notes:"Confidence: above 95% (1930 and 1940 censuses).",sources:[c30,dc("1940 census, Wellston, OH","KWF7-PWL")]},
+"jack":{notes:"Listed as Jackie in the 1940 census. Confidence: above 90% (Social Security file names William A. Rutledge and Alma A. Black).",sources:[dc("Social Security file","6K3W-7131"),c40]},
+"albert-hall":{notes:"Confidence that they are Emma's parents: above 95% (1940 marriage record).",sources:[m40]},
+"connie":{notes:"Confidence that they are Emma's parents: above 95% (1940 marriage record).",sources:[m40]},
+"claude":{notes:"Confidence that he is Alma's father: above 95%. His parents come from his death record, about 90%.",sources:[dc("Ohio death record","XXSH-Z31"),c10o]},
+"lessie":{notes:"Confidence: above 95% (1910 census and children's marriage records).",sources:[dc("1897 marriage record, Preble Co., OH","X8Z3-1V6"),c10o]},
+"wm-black":{notes:"Confidence that they are Claude's parents: about 90% (his death record).",sources:[dc("Ohio death record","XXSH-Z31")]},
+"carolyn":{notes:"Confidence that they are Claude's parents: about 90% (his death record).",sources:[dc("Ohio death record","XXSH-Z31")]},
+"pearl":{notes:"Confidence: above 95% (1910 census lists the children of Claude and Lessie).",sources:[c10o]},
+"raymond":{notes:"Confidence: above 95% (1910 census lists the children of Claude and Lessie).",sources:[c10o]},
+"clara":{notes:"Confidence: above 95% (1910 census lists the children of Claude and Lessie).",sources:[c10o]},
+"lillian":{notes:"Confidence: above 95% (1910 census lists the children of Claude and Lessie).",sources:[c10o]},
+"mary-black":{notes:"Confidence: above 95% (1910 census lists the children of Claude and Lessie).",sources:[c10o]},
+"ruby":{notes:"Confidence: above 95% (1910 census lists the children of Claude and Lessie).",sources:[c10o]},
+"bertha":{notes:"Charles Anderson's later wife. Confidence: above 90%.",sources:[fgc,c20k]},
+"charlie-pearl":{notes:"Confidence: above 95% (death record names both parents).",sources:[dc("Kentucky death record, 1915","NSWK-3X5")]},
+"lois":{notes:"One census index spells the name Lanis. Confidence: about 90%.",sources:[c20k,dc("1930 census, Bourbon Co., KY","XMDK-G1T")]},
+"millard":{notes:"Confidence: above 95% (marriage record names both parents).",sources:[dc("1943 marriage record, Scott Co., KY","Q2D4-Q2G4")]},
+"lugenia":{notes:"Confidence: above 90% (1880 census, in Sallie's household with Charles).",sources:[c1880]},
+"thomas-1872":{notes:"Confidence: above 90% (1880 census, in Sallie's household with Charles).",sources:[c1880]},
 "john-r":{job:"Union soldier, Company B, 1st Tennessee Infantry",story:"He served in the 1st Tennessee Infantry (Union), which was organized at Camp Dick Robinson in Garrard County, Kentucky. He married Sallie Asher in that county in 1865. In 1887 she filed for a widow's pension on his service.",notes:"Confidence that the soldier and Sallie's husband are the same man: very high (pension card names Sallie M.).",sources:[pen,m65]},
 "c-anderson":{notes:"Confidence that John R. and Sallie Asher are his parents: very high, about 99% (death record and 1880 census).",sources:[kd,c1880]},
 "wm-arthur":{story:"Born August 16, 1900 in Garrard County, Kentucky. He married Alma Black in Butler County, Ohio in 1921.",notes:"Confidence that Charles Anderson and Millie are his parents: very high, about 99% (1921 marriage record names both).",sources:[m21]},
