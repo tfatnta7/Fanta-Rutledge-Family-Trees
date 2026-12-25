@@ -109,6 +109,7 @@ antonie:"Her 1900 census says she arrived in 1880. No ship record has been found
 // Ancestry record links open fully only with an Ancestry account.
 const an=(t,c,r)=>({t:"Ancestry: "+t,u:"https://www.ancestry.com/search/collections/"+c+"/records/"+r});
 const gb=an("Gail's 1939 baptism",60722,617623), y50=an("1950 census, Baldwin household",62308,131510217), dm=an("1931 church marriage",60722,619566), dr=an("WWII draft card",2238,40083234), ss=an("Social Security claim, 1957",60901,810574930), c20=an("1920 census, Chicago",6061,72757490), c30b=an("1930 census, Chicago",6224,84419672), sm=an("1907 marriage",2556,482958), w1=an("WWI draft card",6482,23139559), ssS=an("Social Security claim, 1952",60901,4347378), c80b=an("1880 census, McHenry",6742,21520621), eb=an("Esther's 1908 baptism",60722,196828), c30s=an("1930 census, Sandvik household",6224,84027023), od=an("1973 death certificate",60716,1907138), sw=an("1950 census, Swanson household",62308,225872657), tx=an("1945 Texas marriage record",9168,132330429);
+const rb=an("Walter Swanson and son Roland, birth index",2545,150137848), rf=an("Find a Grave, Roland Walter Swanson",60525,51757948), wm=an("1918 marriage of Walter Swanson and Gertrude Lange",2556,703864), w00=an("1900 census, Swanson household",7602,11081853), w10=an("1910 census, Swanson household",7884,168827501), w30=an("1930 census, Walter Swanson",6224,84828124);
 Object.assign(add,{
 "gail":{notes:"Confidence that David and Esther are her parents: very high, about 99% (her baptism record names both, and the 1940 and 1950 censuses list her in their home).",sources:[gb,y50]},
 "david":{story:"Born in Chicago in 1909. He married Esther Sandvik in Oak Park in 1931. By 1950 the family was living in Fort Wayne, Indiana.",notes:"Confidence that Sebre and Ethel are his parents: very high, about 97% (1920 and 1930 censuses).",sources:[dm,dr,ss,c20,c30b,y50]},
@@ -121,7 +122,13 @@ Object.assign(add,{
 "mina":{sources:[eb,c30s]},
 "sherry":{sources:[sw]},
 "billie":{notes:"Confidence that she is the Billie Jo Taylor who married in Texas in 1945: about 95% (the 1950 census shows Billie J., born in Texas, as Roland's wife).",sources:[tx,sw]},
-"roland":{notes:"His parents are not yet confirmed.",sources:[sw,tx]}
+"roland":{story:"Born in Chicago in 1922, the son of Walter Swanson and Gertrude Lange. He married Billie Jo Taylor in Texas in 1945. He died in Columbus, Ohio, in 1976.",notes:"Confirmed by his granddaughter Kelly. Records: Cook County birth index, 1930 and 1940 censuses, Find a Grave.",sources:[rb,rf,sw,tx]}
 });
+Object.assign(add,{
+"walter-s":{story:"Born in Chicago in 1886 to a Swedish mother. At 13 he was working as a bank errand boy. In 1930 he was a salesman of bookbinding machines.",notes:"Confidence that Alice is his mother: very high, about 99% (1900 and 1910 censuses).",sources:[w00,w10,wm,w30]},
+"gertrude-s":{sources:[wm,w30]},
+"alice-s":{story:"Born in Sweden in August 1858. She came to America in 1880, and by 1900 she was raising six children on Craft Street in Chicago.",notes:"Her husband's name has not been found. The censuses spell her name Elice and Alice.",sources:[w00,w10]}
+});
+moves["alice-s"]="The 1900 census says she came from Sweden in 1880. No ship record has been found yet.";
 FAMILY.forEach(p=>Object.assign(p,{story:"",sources:[]},add[p.id]||{},{migration:moves[p.id]||""}));
 })();

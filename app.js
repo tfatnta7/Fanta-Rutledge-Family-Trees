@@ -111,7 +111,7 @@ function drawAxis(){
   let html="",last=-99;
   // When the Fantas crossed the Atlantic.
   // The band covers only the side of the chart where those who migrated sit.
-  const side=[...people.values()].filter(p=>p.arrived&&pos[p.id]).map(p=>pos[p.id].x);
+  const side=[...people.values()].filter(p=>p.arrived&&p.line==="F"&&pos[p.id]).map(p=>pos[p.id].x);
   for(const [a,b,t] of [[1865,1870,"⛵ Fantas move from Bohemia to America, c. 1865–70"],[1880,1881,"⛵ Antonie Kovarik arrives, 1880"]])
     if(a>=first&&side.length&&(!lineFilter||lineFilter==="F"))html+=`<div class="move" style="top:${at(a)}px;height:${Math.max(3,at(b)-at(a))}px;left:${view.x+(Math.min(...side)-125)*view.k}px;width:${(Math.max(...side)-Math.min(...side)+250)*view.k}px;right:auto"><span>${t}</span></div>`;
   for(let c=Math.floor(first/100)*100;c<=now;c+=100){
@@ -239,8 +239,8 @@ $("#shotdel").onclick=async()=>{
   try{await fb.removePhoto(s.id);$("#viewer").close()}catch(err){alert("Not deleted: "+err.message)}
 };
 // Used only to word relationships (grandmother rather than grandparent). Anyone not listed gets the neutral word.
-const MEN=new Set("sebre sd-baldwin otto bruce harvey-sandvik roy-sandvik robert-sandvik frantisek-sr matej frank-sr spirek frank1 joseph frank-1863 charley chester frank2 irwin david wayne ronald john-r c-anderson wm-lowe john-f wm-arthur ancil charles-sr charles-jr kip dan keith brad chad tanner austin-r austin-rut matthew albert-hall claude wm-black raymond millard thomas-1872 roland alvin jack charles-asher benjamin-asher james-asher".split(" "));
-const WOMEN=new Set("merle ethel lois-baldwin sara-l jessie-baldwin louise-baldwin florence-baldwin mina katerina-k marie-t anna-sima marie-1812 katerina anna-s antonie-s catharine christina antonie mary-1877 anna-j mary mary-h barbara-p vera esther gail sarah-a millie sarah-r alma emma sherry amie kaaren kelly kylee taylor annabelle corinne charlene margaret billie connie lessie carolyn pearl clara lillian mary-black ruby bertha lois lugenia sarah-asher elizabeth-asher".split(" "));
+const MEN=new Set("walter-s clarence-s carl-s sebre sd-baldwin otto bruce harvey-sandvik roy-sandvik robert-sandvik frantisek-sr matej frank-sr spirek frank1 joseph frank-1863 charley chester frank2 irwin david wayne ronald john-r c-anderson wm-lowe john-f wm-arthur ancil charles-sr charles-jr kip dan keith brad chad tanner austin-r austin-rut matthew albert-hall claude wm-black raymond millard thomas-1872 roland alvin jack charles-asher benjamin-asher james-asher".split(" "));
+const WOMEN=new Set("gertrude-s alice-s edna-s lillian-s rosylen-s merle ethel lois-baldwin sara-l jessie-baldwin louise-baldwin florence-baldwin mina katerina-k marie-t anna-sima marie-1812 katerina anna-s antonie-s catharine christina antonie mary-1877 anna-j mary mary-h barbara-p vera esther gail sarah-a millie sarah-r alma emma sherry amie kaaren kelly kylee taylor annabelle corinne charlene margaret billie connie lessie carolyn pearl clara lillian mary-black ruby bertha lois lugenia sarah-asher elizabeth-asher".split(" "));
 const word=(id,m,f,n)=>MEN.has(id)?m:WOMEN.has(id)?f:n;
 const ordinal=n=>n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
 const great=n=>n<=0?"":n===1?"great-":ordinal(n)+" great-";
@@ -323,7 +323,7 @@ const TOUR=[
   {t:"Three generations of police officers",ids:["wm-arthur","charles-sr","charles-jr"],x:"William Arthur Rutledge, his son Charles Sr. and grandson Charles Jr. all served as police officers. Charles Jr. was also an Army veteran."},
   {t:"The inventor",ids:["wayne","gail"],x:"Dr. Wayne Fanta is named as an inventor on Procter & Gamble patents for insecticide compounds from the 1970s."},
   {t:"The Baldwin branch",ids:["gail","david","esther","sebre","ethel"],x:"Gail Baldwin was born in Chicago in 1939. Her mother Esther was a Sandvik, and her father David's family goes back to McHenry, Illinois."},
-  {t:"The Swanson branch",ids:["sherry","roland","billie"],x:"Sherry Swanson was born in Chicago in 1947 to Roland and Billie Jo. Billie Jo was born in Texas, and they married there in 1945."},
+  {t:"The Swanson branch",ids:["sherry","roland","billie","walter-s","gertrude-s","alice-s"],x:"Sherry Swanson was born in Chicago in 1947 to Roland and Billie Jo. Roland's grandmother Alice came to America from Sweden in 1880."},
   {t:"Where the families meet",ids:["keith","kelly","tanner","taylor"],x:"Keith Fanta and Kelly Rutledge brought all four branches together. Tap any card to read more, or try \"How are we related?\"."}
 ];
 let step=0;
@@ -345,7 +345,7 @@ const QUESTIONS=[
   {ids:["john-r"],q:"Who were John R. Rutledge's parents?",x:"Finding them is the way to learn when the Rutledges came to America."},
   {ids:["frank1","anna-s"],q:"Which ship brought the Fantas to America?",x:"Censuses point to about 1865–66. No ship record has been found yet."},
   {ids:["wayne"],q:"What year was Wayne born?",x:"The family chart says 1933. His obituary says January 13, 1939."},
-  {ids:["roland"],q:"Was Roland Swanson's middle name Walter?",x:"If so, records trace the Swansons back to parents from Sweden."},
+  {ids:["alice-s"],q:"Where in Sweden did Alice Swanson come from, and who was her husband?",x:"She arrived in 1880. Old letters or a family Bible might say."},
   {ids:["alma"],q:"Was it Alma Roberta or Alma Alberta?",x:"The family chart and a record index disagree."},
   {ids:["irwin"],q:"Did Irwin die August 31 or September 2, 1990?",x:"Two sources give different days."},
   {ids:["austin-rut"],q:"Is Austin's last name Rutledge or Parker?",x:"He is listed under Jamie Parker."},
@@ -419,7 +419,7 @@ document.querySelectorAll("header [data-line]").forEach(b=>b.onclick=()=>{
 $("#moves").onclick=()=>{
   closeDock();
   migrants=!migrants;selected=null;panel.hidden=true;$("#moves").classList.toggle("on",migrants);view_("tree");
-  $("#hint").textContent=migrants?"Highlighted: relatives who came from Bohemia to America. The main family crossed about 1865–70. Select anyone to read their journey.":HINT;
+  $("#hint").textContent=migrants?"Highlighted: relatives who came to America. The Fantas crossed from Bohemia about 1865–70, and Alice Swanson came from Sweden in 1880. Select anyone to read their journey.":HINT;
   paint();if(migrants)fit([...people.values()].filter(p=>p.arrived).map(p=>p.id));else fit();
 };
 $("#relate").onclick=()=>{
@@ -508,7 +508,7 @@ form.addEventListener("input",e=>{const cal=e.target.closest(".cal");if(cal)draw
 form.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest(".cal"))e.preventDefault()});
 
 // Map
-const GAZ=[["ponědraž",49.1161,14.7019],["kolence",49.10,14.77],["tuchoměřice",50.133,14.283],["beroun",49.964,14.072],["unhošť",50.085,14.130],["rokycany",49.743,13.595],["trubín",49.945,13.995],["bay village",41.485,-81.922],["westlake",41.455,-81.918],["cleveland",41.499,-81.694],["cincinnati",39.103,-84.512],["fairfield",39.346,-84.561],["butler co",39.40,-84.561],["garrard co",37.64,-84.54],["czechoslovakia",49.8,15.5]];
+const GAZ=[["ponědraž",49.1161,14.7019],["kolence",49.10,14.77],["tuchoměřice",50.133,14.283],["beroun",49.964,14.072],["unhošť",50.085,14.130],["rokycany",49.743,13.595],["trubín",49.945,13.995],["bay village",41.485,-81.922],["westlake",41.455,-81.918],["cleveland",41.499,-81.694],["cincinnati",39.103,-84.512],["fairfield",39.346,-84.561],["butler co",39.40,-84.561],["garrard co",37.64,-84.54],["czechoslovakia",49.8,15.5],["sweden",59.3,18.07]];
 const known=t=>{const q=String(t||"").toLowerCase(),g=GAZ.find(g=>q.includes(g[0]));return g?[g[1],g[2]]:null};
 async function locate(place){
   if(known(place))return known(place);
